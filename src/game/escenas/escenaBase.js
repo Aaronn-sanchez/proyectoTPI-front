@@ -291,6 +291,7 @@ export default class EscenaBase extends Scene {
     }
 
     // ---------- Guardado ----------
+
     capturarEstado() {
         if (!this.personaje) return null;
 
@@ -299,31 +300,52 @@ export default class EscenaBase extends Scene {
             pos_y: Math.round(this.personaje.y),
             estado_objetos: {
                 version: 1,
-                botones: this.botones.map((b) => ({ iid: b.iid, activado: b.activado })),
-                puertas: this.puertas.map((p) => ({ iid: p.iid, abierta: p.abierta })),
+                muertes: this.muertes,
+
+                botones: this.botones.map((b) => ({
+                    iid: b.iid,
+                    activado: b.activado
+                })),
+
+                puertas: this.puertas.map((p) => ({
+                    iid: p.iid,
+                    abierta: p.abierta
+                })),
+
                 cajas: this.cajas.map((c) => ({
                     iid: c.iid,
                     x: Math.round(c.position.x),
-                    y: Math.round(c.position.y),
-                })),
-            },
+                    y: Math.round(c.position.y)
+                }))
+            }
         };
     }
 
+
+
     aplicarEstadoObjetos() {
         const estado = this.guardadoInicial?.estado_objetos;
+
+        // Recuperar las muertes de la partida guardada
+        this.muertes = Number(estado?.muertes) || 0;
+
         if (!estado) return;
 
         (estado.botones || []).forEach((g) => {
             const boton = this.botones.find((b) => b.iid === g.iid);
             if (!boton || !g.activado) return;
+
             boton.activado = true;
-            boton.objetoVisual.setTexture("boton_presionado", boton.framePresionado);
+            boton.objetoVisual.setTexture(
+                "boton_presionado",
+                boton.framePresionado
+            );
         });
 
         (estado.puertas || []).forEach((g) => {
             const puerta = this.puertas.find((p) => p.iid === g.iid);
             if (!puerta || !g.abierta) return;
+
             puerta.abierta = true;
             this.matter.world.remove(puerta);
             puerta.objetoVisual.destroy();
@@ -332,13 +354,17 @@ export default class EscenaBase extends Scene {
         (estado.cajas || []).forEach((g) => {
             const caja = this.cajas.find((c) => c.iid === g.iid);
             if (!caja) return;
+
             const x = Number(g.x);
             const y = Number(g.y);
+
             if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+
             this.matter.body.setPosition(caja, { x, y });
             this.matter.body.setVelocity(caja, { x: 0, y: 0 });
         });
     }
+
 
     // ---------- Checkpoints y fin de nivel ----------
     activarCheckpoint(sensor) {
@@ -359,9 +385,25 @@ export default class EscenaBase extends Scene {
         this.sound.play(SONIDOS_CONTACTO.pop.clave);
     }
 
-    finalizarNivel() {
+    async finalizarNivel() {
         if (this.nivelTerminado) return;
+
         this.nivelTerminado = true;
+
+        // Comprobar el logro de completar el nivel 1 sin morir
+        if (this.claveJson === "nivel_1" && this.muertes === 0) {
+            try {
+                const resultado = await registrarProgreso("sin_morir", 1);
+
+                if (resultado.nuevo) {
+                    this.game.events.emit("logro-desbloqueado", resultado);
+                }
+            } catch (error) {
+                console.error("Error al registrar el logro Sin Morir:", error);
+            }
+        }
+
+        // Completar el nivel aunque falle el registro del logro
         this.game.events.emit("nivel-completado");
     }
 

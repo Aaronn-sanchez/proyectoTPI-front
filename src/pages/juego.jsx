@@ -104,9 +104,6 @@ export default function Juego({ id }) {
 
             const game = juego.current;
 
-            // Reiniciar el contador al iniciar o cargar una partida
-            setMuertes(0);
-
             // Escuchar actualizaciones de muertes
             alActualizarMuertes = (cantidad) => {
                 setMuertes(cantidad);
