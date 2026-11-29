@@ -84,115 +84,120 @@ export default function ConfigUsuario() {
 
     return (
         <Layout>
-            <Caja className="caja-ajustes">
-                <main className="contenedor-ajustes">
-                    <h1>Ajustes</h1>
+            <div className="ajustes-pagina">
 
-                    {error && (
-                        <p className="ajustes-error">{error}</p>
-                    )}
 
-                    <section className="seccion-ajuste">
-                        <h2>Música</h2>
+                <Caja className="caja-ajustes">
+                    <main className="contenedor-ajustes">
+                        <h1>Ajustes</h1>
 
-                        <input
-                            type="range"
-                            className="slider-musica"
-                            min="0"
-                            max="100"
-                            value={volumen}
-                            onChange={(e) => setVolumen(Number(e.target.value))}
-                            onPointerUp={guardarVolumen}
-                            onKeyUp={guardarVolumen}
-                            style={{ '--valor': volumen }}
-                            aria-label="Volumen de la música"
-                        />
-                    </section>
+                        {error && (
+                            <p className="ajustes-error">{error}</p>
+                        )}
 
-                    <section className="seccion-ajuste">
-                        <h2>Idioma / Language</h2>
+                        <section className="seccion-ajuste">
+                            <h2>Música</h2>
 
-                        <div className="contenedor-idiomas">
-                            <button
-                                type="button"
-                                className={`btn-idioma ${idioma === 0 ? 'btn-idioma--activo' : ''}`}
-                                onClick={() => elegirIdioma(0)}
-                            >
-                                Español
-                            </button>
+                            <input
+                                type="range"
+                                className="slider-musica"
+                                min="0"
+                                max="100"
+                                value={volumen}
+                                onChange={(e) => setVolumen(Number(e.target.value))}
+                                onPointerUp={guardarVolumen}
+                                onKeyUp={guardarVolumen}
+                                style={{ '--valor': volumen }}
+                                aria-label="Volumen de la música"
+                            />
+                        </section>
 
-                            <button
-                                type="button"
-                                className={`btn-idioma ${idioma === 1 ? 'btn-idioma--activo' : ''}`}
-                                onClick={() => elegirIdioma(1)}
-                            >
-                                English
-                            </button>
-                        </div>
-                    </section>
+                        <section className="seccion-ajuste">
+                            <h2>Idioma / Language</h2>
 
-                    <section className="seccion-ajuste">
-                        <h2>Mis tipos de configuraciones</h2>
+                            <div className="contenedor-idiomas">
+                                <button
+                                    type="button"
+                                    className={`btn-idioma ${idioma === 0 ? 'btn-idioma--activo' : ''}`}
+                                    onClick={() => elegirIdioma(0)}
+                                >
+                                    Español
+                                </button>
 
-                        <p className="subtitulo-perfiles">
-                            Añadí hasta {maxPerfiles} perfiles de configuración
-                        </p>
+                                <button
+                                    type="button"
+                                    className={`btn-idioma ${idioma === 1 ? 'btn-idioma--activo' : ''}`}
+                                    onClick={() => elegirIdioma(1)}
+                                >
+                                    English
+                                </button>
+                            </div>
+                        </section>
 
-                        {perfiles.map((perfil) => {
-                            const elegido = perfilSeleccionado === perfil.id_perfil;
+                        <section className="seccion-ajuste">
+                            <h2>Mis tipos de configuraciones</h2>
 
-                            return (
-                                <div className="fila-perfil" key={perfil.id_perfil}>
-                                    <button
-                                        type="button"
-                                        className={`btn-perfil ${elegido ? 'perfil-seleccionado' : ''}`}
-                                        onClick={() => elegirPerfil(perfil)}
-                                        aria-pressed={elegido}
-                                    >
-                                        {perfil.nombre}
-                                    </button>
+                            <p className="subtitulo-perfiles">
+                                Añadí hasta {maxPerfiles} perfiles de configuración
+                            </p>
 
-                                    {elegido && (
+                            {perfiles.map((perfil) => {
+                                const elegido = perfilSeleccionado === perfil.id_perfil;
+
+                                return (
+                                    <div className="fila-perfil" key={perfil.id_perfil}>
                                         <button
                                             type="button"
-                                            className="btn-cerrar-perfil"
-                                            aria-label={`Borrar perfil ${perfil.nombre}`}
-                                            onClick={() => eliminarPerfil(perfil.id_perfil)}
+                                            className={`btn-perfil ${elegido ? 'perfil-seleccionado' : ''}`}
+                                            onClick={() => elegirPerfil(perfil)}
+                                            aria-pressed={elegido}
                                         >
-                                            ✕
+                                            {perfil.nombre}
                                         </button>
-                                    )}
-                                </div>
-                            );
-                        })}
 
-                        {perfiles.length < maxPerfiles && (
-                            <form className="fila-perfil" onSubmit={anadirPerfil}>
-                                <input
-                                    type="text"
-                                    className="input-perfil"
-                                    placeholder="Añadir +"
-                                    maxLength={30}
-                                    value={nuevoNombre}
-                                    onChange={(e) => setNuevoNombre(e.target.value)}
-                                />
+                                        {elegido && (
+                                            <button
+                                                type="button"
+                                                className="btn-cerrar-perfil"
+                                                aria-label={`Borrar perfil ${perfil.nombre}`}
+                                                onClick={() => eliminarPerfil(perfil.id_perfil)}
+                                            >
+                                                ✕
+                                            </button>
+                                        )}
+                                    </div>
+                                );
+                            })}
 
-                                <button type="submit" className="btn-guardar-perfil">
-                                    Guardar
-                                </button>
-                            </form>
-                        )}
-                    </section>
+                            {perfiles.length < maxPerfiles && (
+                                <form className="fila-perfil" onSubmit={anadirPerfil}>
+                                    <input
+                                        type="text"
+                                        className="input-perfil"
+                                        placeholder="Añadir +"
+                                        maxLength={30}
+                                        value={nuevoNombre}
+                                        onChange={(e) => setNuevoNombre(e.target.value)}
+                                    />
 
-                    <button
-                        type="button"
-                        className="btn-azul btn-atras btn-volver"
-                        onClick={() => window.history.back()}
-                    >
-                        ← Atrás
-                    </button>
-                </main>
-            </Caja>
+                                    <button type="submit" className="btn-guardar-perfil">
+                                        Guardar
+                                    </button>
+                                </form>
+                            )}
+                        </section>
+
+                        <button
+                            type="button"
+                            className="btn-azul btn-atras btn-volver"
+                            onClick={() => window.history.back()}
+                        >
+                            ← Atrás
+                        </button>
+                    </main>
+                </Caja>
+
+            </div>
         </Layout>
     );
 }
