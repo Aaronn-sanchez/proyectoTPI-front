@@ -228,7 +228,59 @@
     overflow-wrap: anywhere;
 }
 
+.ajustes-columnas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 430px));
+    justify-content: center;
+    align-items: start;
+    gap: 24px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.ajustes-pagina {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    min-height: 100%;
+    box-sizing: border-box;
+}
+
+/* ---------- Tipografía ---------- */
+
+.contenedor-ajustes {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.contenedor-ajustes h1 {
+    font-family: 'Poetsen One', sans-serif;
+    font-weight: 400;
+}
+
+.contenedor-ajustes h2 {
+    font-family: 'Potta One', sans-serif;
+    font-weight: 400;
+}
+
+.contenedor-ajustes button,
+.contenedor-ajustes input {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.subtitulo-perfiles,
+.ajustes-error,
+.contenedor-ajustes p {
+    font-family: 'Radio Canada', sans-serif;
+}
+
+
 /* ---------- Tablets ---------- */
+@media (max-width: 850px) {
+    .ajustes-columnas {
+        grid-template-columns: minmax(0, 430px);
+    }
+}
 
 @media screen and (max-width: 1024px) {
     .caja-menu-base.caja-ajustes {

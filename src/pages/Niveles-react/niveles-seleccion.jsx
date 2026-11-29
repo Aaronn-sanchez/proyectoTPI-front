@@ -21,11 +21,18 @@ const NIVELES = [
 const esJugable = (id) => Boolean(obtenerNivel(id));
 const rutaDe = (id) => `/jugar/${id}`;
 
-export default function Niveles() {
-    const [, navigate] = useLocation();
+const esTester = () => {
+    const usuario = JSON.parse(localStorage.getItem('usuario') || '{}');
+    return usuario.roles?.includes(2) ?? false;
+};
 
+export default function Niveles() {
+    const tester = esTester();
+
+    const [, navigate] = useLocation();
     const [progreso, setProgreso] = useState(null);
     const [error, setError] = useState('');
+
 
     useEffect(() => {
         obtenerProgreso()
@@ -35,6 +42,7 @@ export default function Niveles() {
 
     // Mientras carga o si falla, los niveles aparecen bloqueados.
     const estaBloqueado = (id) =>
+        !tester &&
         !progreso?.niveles.find((n) => n.id_nivel === id)?.desbloqueado;
 
     const rutaJugar = esJugable(progreso?.nivelActual)

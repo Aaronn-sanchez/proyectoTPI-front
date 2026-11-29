@@ -19,8 +19,8 @@
 	"worldGridHeight": 256,
 	"defaultLevelWidth": 2080,
 	"defaultLevelHeight": 768,
-	"defaultPivotX": 0,
-	"defaultPivotY": 0,
+	"defaultPivotX": 0.5,
+	"defaultPivotY": 0.5,
 	"defaultGridSize": 16,
 	"defaultEntityWidth": 20,
 	"defaultEntityHeight": 20,
@@ -356,7 +356,7 @@
 			"uiTileRect": null,
 			"nineSliceBorders": [],
 			"maxCount": 1,
-			"limitScope": "PerLevel",
+			"limitScope": "PerWorld",
 			"limitBehavior": "MoveLastOne",
 			"pivotX": 0.5,
 			"pivotY": 0.5,
@@ -1780,6 +1780,22 @@
 							"fieldInstances": [],
 							"__worldX": 3557,
 							"__worldY": 1144
+						},
+						{
+							"__identifier": "Spawn_benteveo",
+							"__grid": [10,9],
+							"__pivot": [0.5,0.5],
+							"__tags": ["entidad_jugable"],
+							"__tile": { "tilesetUid": 27, "x": 0, "y": 0, "w": 240, "h": 416 },
+							"__smartColor": "#D77643",
+							"iid": "7fa94410-e4f0-11f1-a0df-01fea6b650fb",
+							"width": 32,
+							"height": 32,
+							"defUid": 26,
+							"px": [160,158],
+							"fieldInstances": [],
+							"__worldX": 2175,
+							"__worldY": 1056
 						}
 					]
 				},
@@ -2610,22 +2626,6 @@
 							"fieldInstances": [],
 							"__worldX": 6993,
 							"__worldY": 1357
-						},
-						{
-							"__identifier": "Spawn_benteveo",
-							"__grid": [101,27],
-							"__pivot": [0.5,0.5],
-							"__tags": ["entidad_jugable"],
-							"__tile": { "tilesetUid": 27, "x": 0, "y": 0, "w": 240, "h": 416 },
-							"__smartColor": "#D77643",
-							"iid": "34579670-e4f0-11f1-a5a0-45aa987e421b",
-							"width": 32,
-							"height": 32,
-							"defUid": 26,
-							"px": [1623,441],
-							"fieldInstances": [],
-							"__worldX": 7638,
-							"__worldY": 1334
 						}
 					]
 				},

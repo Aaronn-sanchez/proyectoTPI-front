@@ -321,20 +321,21 @@ export function iniciarCarpincho(personaje) {
     // ==========================================================
     // MOVIMIENTO
     // ==========================================================
-    personaje.mover = function (teclas, teclasWASD, delta) {
-        const izq = teclas.left.isDown || teclasWASD.A.isDown;
-        const der = teclas.right.isDown || teclasWASD.D.isDown;
-        const arriba = teclas.up.isDown || teclasWASD.W.isDown || teclasWASD.SPACE.isDown;
-        const abajo = teclas.down.isDown || teclasWASD.S.isDown;
+
+    personaje.mover = function (teclas, delta) {
+        const izq = teclas.izquierda.isDown;
+        const der = teclas.derecha.isDown;
+        const arriba = teclas.saltar.isDown;
+        const abajo = teclas.bucear.isDown;
 
         const s = this.sumersion;
         const ahora = this.scene.time.now;
 
-        // COYOTE TIME: recordar el último instante en que tocó suelo
+        // COYOTE TIME
         if (this.enSuelo) this.ultimoSuelo = ahora;
         const puedeSaltar = ahora - this.ultimoSuelo < this.margenCoyote;
 
-        // AVISO DE ATERRIZAJE: el sensor toca algo tras haber estado en el aire
+        // AVISO DE ATERRIZAJE
         const labelSuelo = this.sensores.suelo.labelContacto;
         if (labelSuelo) {
             if (ahora - this.ultimoContactoSuelo > this.margenAire) {
@@ -346,6 +347,7 @@ export function iniciarCarpincho(personaje) {
         if (s >= this.umbralNado) {
             // NADANDO EN EL AGUA
             const dir = (der ? 1 : 0) - (izq ? 1 : 0);
+
             if (dir !== 0) {
                 this.setVelocityX(this.body.velocity.x + dir * this.aceleracionNado);
                 this.setFlipX(dir < 0);
@@ -358,55 +360,74 @@ export function iniciarCarpincho(personaje) {
                 this.setVelocityY(this.body.velocity.y - this.aceleracionEmerger * empuje);
             }
         } else {
-            // EN TIERRA, EN EL AIRE O VADEANDO SOBRE CURVAS / RAMPAS
+            // EN TIERRA, EN EL AIRE O VADEANDO
             const factor = 1 - 0.45 * s;
             const moviendo = izq || der;
 
-            // En el aire = el sensor no toca suelo Y pasó más de margenAire ms
-            const enAire = !this.enSuelo && (ahora - this.ultimoSuelo > this.margenAire);
+            const enAire = !this.enSuelo &&
+                (ahora - this.ultimoSuelo > this.margenAire);
 
-            // ---- Movimiento horizontal ----
+            // MOVIMIENTO HORIZONTAL
             let nuevaVx;
+
             if (moviendo) {
-                nuevaVx = (izq ? -1 : 1) * this.velocidadTierra * this.factorVelocidad * factor;
+                nuevaVx = (izq ? -1 : 1) *
+                    this.velocidadTierra * this.factorVelocidad * factor;
+
                 this.setFlipX(izq);
             } else {
                 const f = enAire ? this.frenadoAire : this.frenado;
                 const vx = this.body.velocity.x;
-                nuevaVx = Math.abs(vx) < 0.2 ? 0 : vx * Math.pow(f, delta / 16.67);
+
+                nuevaVx = Math.abs(vx) < 0.2
+                    ? 0
+                    : vx * Math.pow(f, delta / 16.67);
             }
+
             this.setVelocityX(nuevaVx);
 
-            // ---- Sprite según el estado ----
+            // SPRITE SEGÚN EL ESTADO
             if (enAire) {
-                // Sprite fijo mientras no toca el suelo
                 if (this.anims.isPlaying) this.anims.stop();
-                if (this.texture.key !== this.spriteAire) this.setTexture(this.spriteAire);
+                if (this.texture.key !== this.spriteAire) {
+                    this.setTexture(this.spriteAire);
+                }
             } else if (moviendo) {
                 this.anims.timeScale = 1;
+
                 const k = this.anims.currentAnim?.key;
                 const enAnimCorrecta = this.anims.isPlaying &&
                     (k === 'carpincho_levantarse' || k === 'carpincho_caminando');
-                if (!enAnimCorrecta) this.play('carpincho_levantarse', true);
+
+                if (!enAnimCorrecta) {
+                    this.play('carpincho_levantarse', true);
+                }
             } else if (nuevaVx === 0) {
-                // Detenido: pose sentado, una sola vez
                 this.anims.timeScale = 1;
+
                 if (this.anims.isPlaying || this.texture.key !== 'cp_carpincho') {
                     this.anims.stop();
                     this.setTexture('cp_carpincho');
                 }
             } else {
-                // Frenando sobre el suelo: patas más lentas
-                if (!this.anims.isPlaying) this.play('carpincho_caminando', true);
-                this.anims.timeScale = Math.max(0.3, Math.abs(nuevaVx) / (this.velocidadTierra * this.factorVelocidad));
+                if (!this.anims.isPlaying) {
+                    this.play('carpincho_caminando', true);
+                }
+
+                this.anims.timeScale = Math.max(
+                    0.3,
+                    Math.abs(nuevaVx) / (this.velocidadTierra * this.factorVelocidad)
+                );
             }
 
+            // SALTO
             if (arriba && puedeSaltar) {
                 this.setVelocityY(this.fuerzaSalto);
-                this.ultimoSuelo = -1000;   // consumir el margen: evita un doble salto
+                this.ultimoSuelo = -1000;
 
                 this.emit('saltar');
             }
         }
     };
+
 }

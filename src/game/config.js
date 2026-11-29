@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { GRAVEDAD_BASE } from './configs/constantes';
-export function crearConfig(contenedor, nivel, guardadoInicial = null) {
+export function crearConfig(contenedor, nivel, guardadoInicial = null, controlesIniciales = null) {
     const width = Math.max(window.innerWidth, window.innerHeight);
     const height = Math.min(window.innerWidth, window.innerHeight);
 
@@ -31,7 +31,8 @@ export function crearConfig(contenedor, nivel, guardadoInicial = null) {
                 init(data) {
                     super.init({
                         ...data,
-                        guardado: guardadoInicial
+                        guardado: guardadoInicial,
+                        controles: controlesIniciales
                     });
                 }
             }

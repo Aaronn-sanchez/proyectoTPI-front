@@ -5,6 +5,7 @@ import '../../componentes/btn-volver.css';
 import Layout from '../../componentes/Layout';
 import Caja from '../../componentes/Caja';
 import Controles from '../../componentes/Controles/controles'
+import { CONTROLES_POR_DEFECTO } from '../../game/configs/controlesPorDefecto';
 
 import {
     obtenerConfiguracion,
@@ -25,11 +26,27 @@ export default function ConfigUsuario() {
     const [error, setError] = useState('');
     const perfilActivo = perfiles.find((perfil) => perfil.es_activo);
 
+    const [controles, setControles] = useState({
+        carpincho: null,
+        benteveo: null,
+    });
+
     function mostrar(datos) {
         setVolumen(datos.configuracion.volumen_musica);
         setIdioma(datos.configuracion.idioma);
         setPerfiles(datos.perfiles);
         setMaxPerfiles(datos.maxPerfiles);
+
+        setControles({
+            carpincho:
+                datos.configuracion.controles_carpincho ??
+                CONTROLES_POR_DEFECTO.carpincho,
+
+            benteveo:
+                datos.configuracion.controles_benteveo ??
+                CONTROLES_POR_DEFECTO.benteveo,
+        });
+
         setError('');
     }
 
@@ -47,6 +64,14 @@ export default function ConfigUsuario() {
 
     function guardarVolumen() {
         ejecutar(() => actualizarConfiguracion({ volumen_musica: volumen }));
+    }
+
+    function guardarControles(personaje, nuevosControles) {
+        ejecutar(() =>
+            actualizarConfiguracion({
+                [`controles_${personaje}`]: nuevosControles,
+            })
+        );
     }
 
     function elegirIdioma(valor) {
@@ -86,117 +111,127 @@ export default function ConfigUsuario() {
         <Layout>
             <div className="ajustes-pagina">
 
+                <div className="ajustes-columnas">
 
-                <Caja className="caja-ajustes">
-                    <main className="contenedor-ajustes">
-                        <h1>Ajustes</h1>
+                    <Caja className="caja-ajustes">
+                        <main className="contenedor-ajustes">
+                            <h1>Ajustes</h1>
 
-                        {error && (
-                            <p className="ajustes-error">{error}</p>
-                        )}
+                            {error && (
+                                <p className="ajustes-error">{error}</p>
+                            )}
 
-                        <section className="seccion-ajuste">
-                            <h2>Música</h2>
+                            <section className="seccion-ajuste">
+                                <h2>Música</h2>
 
-                            <input
-                                type="range"
-                                className="slider-musica"
-                                min="0"
-                                max="100"
-                                value={volumen}
-                                onChange={(e) => setVolumen(Number(e.target.value))}
-                                onPointerUp={guardarVolumen}
-                                onKeyUp={guardarVolumen}
-                                style={{ '--valor': volumen }}
-                                aria-label="Volumen de la música"
-                            />
-                        </section>
+                                <input
+                                    type="range"
+                                    className="slider-musica"
+                                    min="0"
+                                    max="100"
+                                    value={volumen}
+                                    onChange={(e) => setVolumen(Number(e.target.value))}
+                                    onPointerUp={guardarVolumen}
+                                    onKeyUp={guardarVolumen}
+                                    style={{ '--valor': volumen }}
+                                    aria-label="Volumen de la música"
+                                />
+                            </section>
 
-                        <section className="seccion-ajuste">
-                            <h2>Idioma / Language</h2>
+                            <section className="seccion-ajuste">
+                                <h2>Idioma / Language</h2>
 
-                            <div className="contenedor-idiomas">
-                                <button
-                                    type="button"
-                                    className={`btn-idioma ${idioma === 0 ? 'btn-idioma--activo' : ''}`}
-                                    onClick={() => elegirIdioma(0)}
-                                >
-                                    Español
-                                </button>
+                                <div className="contenedor-idiomas">
+                                    <button
+                                        type="button"
+                                        className={`btn-idioma ${idioma === 0 ? 'btn-idioma--activo' : ''}`}
+                                        onClick={() => elegirIdioma(0)}
+                                    >
+                                        Español
+                                    </button>
 
-                                <button
-                                    type="button"
-                                    className={`btn-idioma ${idioma === 1 ? 'btn-idioma--activo' : ''}`}
-                                    onClick={() => elegirIdioma(1)}
-                                >
-                                    English
-                                </button>
-                            </div>
-                        </section>
+                                    <button
+                                        type="button"
+                                        className={`btn-idioma ${idioma === 1 ? 'btn-idioma--activo' : ''}`}
+                                        onClick={() => elegirIdioma(1)}
+                                    >
+                                        English
+                                    </button>
+                                </div>
+                            </section>
 
-                        <section className="seccion-ajuste">
-                            <h2>Mis tipos de configuraciones</h2>
+                            <section className="seccion-ajuste">
+                                <h2>Mis tipos de configuraciones</h2>
 
-                            <p className="subtitulo-perfiles">
-                                Añadí hasta {maxPerfiles} perfiles de configuración
-                            </p>
+                                <p className="subtitulo-perfiles">
+                                    Añadí hasta {maxPerfiles} perfiles de configuración
+                                </p>
 
-                            {perfiles.map((perfil) => {
-                                const elegido = perfilSeleccionado === perfil.id_perfil;
+                                {perfiles.map((perfil) => {
+                                    const elegido = perfilSeleccionado === perfil.id_perfil;
 
-                                return (
-                                    <div className="fila-perfil" key={perfil.id_perfil}>
-                                        <button
-                                            type="button"
-                                            className={`btn-perfil ${elegido ? 'perfil-seleccionado' : ''}`}
-                                            onClick={() => elegirPerfil(perfil)}
-                                            aria-pressed={elegido}
-                                        >
-                                            {perfil.nombre}
-                                        </button>
-
-                                        {elegido && (
+                                    return (
+                                        <div className="fila-perfil" key={perfil.id_perfil}>
                                             <button
                                                 type="button"
-                                                className="btn-cerrar-perfil"
-                                                aria-label={`Borrar perfil ${perfil.nombre}`}
-                                                onClick={() => eliminarPerfil(perfil.id_perfil)}
+                                                className={`btn-perfil ${elegido ? 'perfil-seleccionado' : ''}`}
+                                                onClick={() => elegirPerfil(perfil)}
+                                                aria-pressed={elegido}
                                             >
-                                                ✕
+                                                {perfil.nombre}
                                             </button>
-                                        )}
-                                    </div>
-                                );
-                            })}
 
-                            {perfiles.length < maxPerfiles && (
-                                <form className="fila-perfil" onSubmit={anadirPerfil}>
-                                    <input
-                                        type="text"
-                                        className="input-perfil"
-                                        placeholder="Añadir +"
-                                        maxLength={30}
-                                        value={nuevoNombre}
-                                        onChange={(e) => setNuevoNombre(e.target.value)}
-                                    />
+                                            {elegido && (
+                                                <button
+                                                    type="button"
+                                                    className="btn-cerrar-perfil"
+                                                    aria-label={`Borrar perfil ${perfil.nombre}`}
+                                                    onClick={() => eliminarPerfil(perfil.id_perfil)}
+                                                >
+                                                    ✕
+                                                </button>
+                                            )}
+                                        </div>
+                                    );
+                                })}
 
-                                    <button type="submit" className="btn-guardar-perfil">
-                                        Guardar
-                                    </button>
-                                </form>
-                            )}
-                        </section>
+                                {perfiles.length < maxPerfiles && (
+                                    <form className="fila-perfil" onSubmit={anadirPerfil}>
+                                        <input
+                                            type="text"
+                                            className="input-perfil"
+                                            placeholder="Añadir +"
+                                            maxLength={30}
+                                            value={nuevoNombre}
+                                            onChange={(e) => setNuevoNombre(e.target.value)}
+                                        />
 
-                        <button
-                            type="button"
-                            className="btn-azul btn-atras btn-volver"
-                            onClick={() => window.history.back()}
-                        >
-                            ← Atrás
-                        </button>
-                    </main>
-                </Caja>
+                                        <button type="submit" className="btn-guardar-perfil">
+                                            Guardar
+                                        </button>
+                                    </form>
+                                )}
+                            </section>
 
+                            <button
+                                type="button"
+                                className="btn-azul btn-atras btn-volver"
+                                onClick={() => window.history.back()}
+                            >
+                                ← Atrás
+                            </button>
+                        </main>
+                    </Caja>
+
+                    <Caja className="caja-ajustes">
+                        <Controles
+                            nombrePerfil={perfilActivo?.nombre ?? null}
+                            controles={controles}
+                            onGuardar={guardarControles}
+                        />
+                    </Caja>
+
+                </div>
             </div>
         </Layout>
     );

@@ -1,4 +1,6 @@
+
 import { Scene } from "phaser";
+import Phaser from "phaser";
 
 import {
     SONIDOS_CONTACTO,
@@ -23,8 +25,13 @@ import { crearFinNivel } from "../sistemas/finNivel.js";
 import { crearAgua, actualizarAguas } from "../sistemas/agua.js";
 import { crearNubes } from "../sistemas/nubes.js";
 
+import { CONTROLES_POR_DEFECTO } from "../configs/controlesPorDefecto.js";
+
 import wachin from "../entidades/clases/wachin.js";
-import { iniciarCarpincho, prepararFramesCarpincho } from "../entidades/personajes/carpincho.js";
+import {
+    iniciarCarpincho,
+    prepararFramesCarpincho
+} from "../entidades/personajes/carpincho.js";
 
 import { registrarProgreso } from "../../api/logros.js";
 
@@ -45,16 +52,18 @@ export default class EscenaBase extends Scene {
         this.cajas = [];
         this.aguas = [];
         this.aguaPrevia = null;
-        this.personaje = null;      // el personaje que controla el jugador en este nivel
+        this.personaje = null;
         this.puntoRespawn = null;
         this.muertes = 0;
         this.limitesMundo = null;
-        this.estadoFantasma = null; // null = modo fantasma apagado
+        this.estadoFantasma = null;
+
+        // Controles personalizados recibidos desde React.
+        this.controlesConfigurados = data?.controles ?? {};
     }
 
-    // ---------- Carga de assets: lo común vive acá ----------
+    // ---------- Carga de assets ----------
     preload() {
-        // Efectos de sonido
         Object.values(SONIDOS_CONTACTO).forEach(({ clave, archivo }) => {
             this.load.audio(clave, archivo);
         });
@@ -94,39 +103,51 @@ export default class EscenaBase extends Scene {
             this.game.events.emit("nivel-error-carga", archivo.key);
         });
 
-        this.cargarAssetsExtra();   // gancho: assets propios del nivel
+        this.cargarAssetsExtra();
     }
 
-    // ---------- Ciclo de vida: el orden es fijo ----------
+    // ---------- Ciclo de vida ----------
     create() {
         this.nivelTerminado = false;
 
         this.datosLDtk = this.cache.json.get(this.claveJson);
+
         this.nivel =
-            this.datosLDtk.levels.find((l) => l.identifier === this.idNivelLDtk) ||
-            this.datosLDtk.levels[0];
+            this.datosLDtk.levels.find(
+                (l) => l.identifier === this.idNivelLDtk
+            ) || this.datosLDtk.levels[0];
 
         const limites = this.calcularLimitesMundo(this.datosLDtk);
-        this.limitesMundo = limites;   // lo usa el modo fantasma para no salirse del mundo
-        this.matter.world.setBounds(limites.x, limites.y, limites.ancho, limites.alto);
+
+        this.limitesMundo = limites;
+        this.matter.world.setBounds(
+            limites.x,
+            limites.y,
+            limites.ancho,
+            limites.alto
+        );
 
         this.crearMundo(this.datosLDtk);
         this.aplicarEstadoObjetos();
         this.crearFondo();
-        this.crearPersonaje(this.nivel);   // gancho: cada nivel elige personaje
+        this.crearPersonaje(this.nivel);
         this.configurarEventosLogros();
-        this.iniciarAjustesQA();           // gravedad, velocidad y modo fantasma del panel QA
+        this.iniciarAjustesQA();
 
         this.crearDeteccionContactos();
         this.crearCamaraYControles(limites);
 
-        this.events.on("pause", () => this.input.keyboard.disableGlobalCapture());
+        this.events.on("pause", () => {
+            this.input.keyboard.disableGlobalCapture();
+        });
+
         this.events.on("resume", () => {
             this.input.keyboard.resetKeys();
             this.input.keyboard.enableGlobalCapture();
         });
 
-        this.alCrear();                    // gancho: extras del nivel
+        this.alCrear();
+
         this.game.events.emit("muertes-actualizadas", this.muertes);
         this.game.events.emit("nivel-listo");
     }
@@ -150,36 +171,44 @@ export default class EscenaBase extends Scene {
                 const resultado = await registrarProgreso("SALTAMONTES", 1);
 
                 if (resultado.nuevo) {
-                    this.game.events.emit('logro-desbloqueado', resultado);
-
+                    this.game.events.emit("logro-desbloqueado", resultado);
                 } else {
                     console.log("Progreso Saltamontes:", resultado.progreso);
                 }
-
             } catch (error) {
                 console.error("Error al registrar el logro:", error);
             }
         });
     }
 
-    obtenerCapasVisuales() { return CAPAS_VISUALES; }
+    obtenerCapasVisuales() {
+        return CAPAS_VISUALES;
+    }
 
     crearPersonaje(nivel) {
         const { x, y } = this.calcularInicio(nivel, "Spawn_carpincho");
 
         prepararFramesCarpincho(this);
 
-        this.personaje = new wachin(this, x, y, "carpincho", iniciarCarpincho);
+        this.personaje = new wachin(
+            this,
+            x,
+            y,
+            "carpincho",
+            iniciarCarpincho
+        );
+
         this.personaje.setDepth(PROFUNDIDAD.CARPINCHO);
     }
 
+    // ---------- Movimiento del personaje ----------
     moverPersonaje(delta) {
         if (this.ajustesQA?.fantasma) {
             this.moverFantasma();
             return;
         }
 
-        this.personaje.mover(this.teclas, this.teclasWASD, delta);
+        this.personaje.mover(this.teclasPersonaje, delta);
         this.personaje.adaptarSueloCarpincho?.(delta);
     }
 
@@ -214,6 +243,7 @@ export default class EscenaBase extends Scene {
                 : 288;
 
         this.puntoRespawn = { x, y };
+
         return { x, y };
     }
 
@@ -235,20 +265,39 @@ export default class EscenaBase extends Scene {
 
     calcularLimitesMundo(datosLDtk) {
         const niveles = datosLDtk.levels;
+
         const x = Math.min(...niveles.map((n) => n.worldX));
         const y = Math.min(...niveles.map((n) => n.worldY));
-        const derecha = Math.max(...niveles.map((n) => n.worldX + n.pxWid));
-        const abajo = Math.max(...niveles.map((n) => n.worldY + n.pxHei));
-        return { x, y, ancho: derecha - x, alto: abajo - y };
+
+        const derecha = Math.max(
+            ...niveles.map((n) => n.worldX + n.pxWid)
+        );
+
+        const abajo = Math.max(
+            ...niveles.map((n) => n.worldY + n.pxHei)
+        );
+
+        return {
+            x,
+            y,
+            ancho: derecha - x,
+            alto: abajo - y
+        };
     }
 
     crearFondo() {
         const imagenCielo = this.textures.get("cielo").getSourceImage();
+
         const anchoImg = imagenCielo.width;
         const altoImg = imagenCielo.height;
 
         if (!this.textures.exists("cielo_espejo")) {
-            const lienzo = this.textures.createCanvas("cielo_espejo", anchoImg * 2, altoImg);
+            const lienzo = this.textures.createCanvas(
+                "cielo_espejo",
+                anchoImg * 2,
+                altoImg
+            );
+
             const ctx = lienzo.getContext();
 
             ctx.drawImage(imagenCielo, 0, 0);
@@ -265,28 +314,74 @@ export default class EscenaBase extends Scene {
         this.escalaCielo = 1;
 
         this.fondoCielo = this.add
-            .tileSprite(0, 0, this.cameras.main.width, altoImg * this.escalaCielo, "cielo_espejo")
+            .tileSprite(
+                0,
+                0,
+                this.cameras.main.width,
+                altoImg * this.escalaCielo,
+                "cielo_espejo"
+            )
             .setOrigin(0, 0)
             .setScrollFactor(0)
             .setDepth(PROFUNDIDAD.CIELO);
 
-        // Color de fondo = último píxel del cielo, para que no quede franja negra.
-        const colorBorde = this.textures.getPixel(Math.floor(anchoImg / 2), altoImg - 1, "cielo");
+        const colorBorde = this.textures.getPixel(
+            Math.floor(anchoImg / 2),
+            altoImg - 1,
+            "cielo"
+        );
+
         if (colorBorde) {
             this.cameras.main.setBackgroundColor(colorBorde.color);
         }
     }
 
+    // ---------- Cámara y controles ----------
     crearCamaraYControles(limites) {
+
+        this.teclasFantasma = this.input.keyboard.addKeys({
+            izquierda: Phaser.Input.Keyboard.KeyCodes.LEFT,
+            derecha: Phaser.Input.Keyboard.KeyCodes.RIGHT,
+            arriba: Phaser.Input.Keyboard.KeyCodes.UP,
+            abajo: Phaser.Input.Keyboard.KeyCodes.DOWN,
+        });
+
         const cam = this.cameras.main;
 
-        cam.setBounds(limites.x, limites.y, limites.ancho, limites.alto);
+        cam.setBounds(
+            limites.x,
+            limites.y,
+            limites.ancho,
+            limites.alto
+        );
+
         cam.startFollow(this.personaje, true, 0.08, 0.08);
         cam.setFollowOffset(0, 150);
         cam.centerOn(this.personaje.x, this.personaje.y - 150);
 
-        this.teclas = this.input.keyboard.createCursorKeys();
-        this.teclasWASD = this.input.keyboard.addKeys("W,A,S,D,SPACE");
+        // Identificamos qué personaje utiliza esta escena.
+        const tipo = this.tipoPersonaje ?? "carpincho";
+
+        // Controles predeterminados del personaje.
+        const controlesPorDefecto = CONTROLES_POR_DEFECTO[tipo];
+
+        // Controles personalizados guardados para ese personaje.
+        const controlesGuardados =
+            this.controlesConfigurados[tipo] ?? {};
+
+        // Combinamos los predeterminados con los personalizados.
+        const controles = {
+            ...controlesPorDefecto,
+            ...controlesGuardados,
+        };
+
+        // Creamos una tecla de Phaser por cada acción.
+        this.teclasPersonaje = Object.fromEntries(
+            Object.entries(controles).map(([accion, tecla]) => [
+                accion,
+                this.input.keyboard.addKey(tecla),
+            ])
+        );
     }
 
     // ---------- Ajustes QA ----------
@@ -296,19 +391,33 @@ export default class EscenaBase extends Scene {
             velocidad: VALOR_QA_NORMAL,
             fantasma: false,
         };
+
         this.estadoFantasma = null;
+
         this.aplicarAjustesQA();
     }
 
     aplicarAjustesQA(cambios = {}) {
-        this.ajustesQA = { ...this.ajustesQA, ...cambios };
+        this.ajustesQA = {
+            ...this.ajustesQA,
+            ...cambios
+        };
+
         const { gravedad, velocidad, fantasma } = this.ajustesQA;
 
-        this.matter.world.setGravity(0, GRAVEDAD_BASE * (gravedad / VALOR_QA_NORMAL));
+        this.matter.world.setGravity(
+            0,
+            GRAVEDAD_BASE * (gravedad / VALOR_QA_NORMAL)
+        );
 
         if (this.personaje) {
-            this.personaje.factorVelocidad = Math.max(0.1, velocidad / VALOR_QA_NORMAL);
-            this.personaje.factorGravedad = gravedad / VALOR_QA_NORMAL;
+            this.personaje.factorVelocidad = Math.max(
+                0.1,
+                velocidad / VALOR_QA_NORMAL
+            );
+
+            this.personaje.factorGravedad =
+                gravedad / VALOR_QA_NORMAL;
         }
 
         this.actualizarModoFantasma(Boolean(fantasma));
@@ -316,59 +425,94 @@ export default class EscenaBase extends Scene {
 
     actualizarModoFantasma(activar) {
         const p = this.personaje;
+
         if (!p?.body) return;
 
         const activo = this.estadoFantasma !== null;
+
         if (activar === activo) return;
 
         if (activar) {
             this.estadoFantasma = {
-                mascaras: p.body.parts.map((parte) => parte.collisionFilter.mask),
+                mascaras: p.body.parts.map(
+                    (parte) => parte.collisionFilter.mask
+                ),
                 ignoraGravedad: p.body.ignoreGravity,
                 ignoraAgua: p.ignoraAgua,
             };
 
-            p.body.parts.forEach((parte) => { parte.collisionFilter.mask = 0; });
+            p.body.parts.forEach((parte) => {
+                parte.collisionFilter.mask = 0;
+            });
+
             p.setIgnoreGravity(true);
             p.ignoraAgua = true;
             p.setAlpha(0.5);
+
             this.matter.body.setAngle(p.body, 0);
             p.setVelocity(0, 0);
         } else {
             const previo = this.estadoFantasma;
 
-            p.body.parts.forEach((parte, i) => { parte.collisionFilter.mask = previo.mascaras[i]; });
+            p.body.parts.forEach((parte, i) => {
+                parte.collisionFilter.mask = previo.mascaras[i];
+            });
+
             p.setIgnoreGravity(previo.ignoraGravedad);
             p.ignoraAgua = previo.ignoraAgua;
             p.setAlpha(1);
             p.setVelocity(0, 0);
+
             this.estadoFantasma = null;
         }
     }
 
+    // ---------- Movimiento del modo fantasma ----------
+
+
     moverFantasma() {
         const p = this.personaje;
-        const t = this.teclas;
-        const w = this.teclasWASD;
+        const t = this.teclasFantasma;
 
-        const dx = ((t.right.isDown || w.D.isDown) ? 1 : 0) - ((t.left.isDown || w.A.isDown) ? 1 : 0);
-        const dy = ((t.down.isDown || w.S.isDown) ? 1 : 0)
-            - ((t.up.isDown || w.W.isDown || w.SPACE.isDown) ? 1 : 0);
+        const dx = (t.derecha.isDown ? 1 : 0) -
+            (t.izquierda.isDown ? 1 : 0);
 
-        const largo = Math.hypot(dx, dy) || 1;   // para que la diagonal no sea más rápida
-        const v = VELOCIDAD_FANTASMA * Math.max(0.1, this.ajustesQA.velocidad / VALOR_QA_NORMAL);
+        const dy = (t.abajo.isDown ? 1 : 0) -
+            (t.arriba.isDown ? 1 : 0);
 
-        p.setVelocity((dx / largo) * v, (dy / largo) * v);
-        if (dx !== 0) p.setFlipX(dx < 0);
+        const largo = Math.hypot(dx, dy) || 1;
 
-        // Sin colisiones tampoco hay bordes del mundo: se lo mantiene adentro a mano
-        const l = this.limitesMundo;
-        if (!l) return;
+        const velocidad = VELOCIDAD_FANTASMA *
+            Math.max(0.1, this.ajustesQA.velocidad / VALOR_QA_NORMAL);
 
-        const x = Math.min(Math.max(p.x, l.x), l.x + l.ancho);
-        const y = Math.min(Math.max(p.y, l.y), l.y + l.alto);
-        if (x !== p.x || y !== p.y) p.setPosition(x, y);
+        p.setVelocity(
+            (dx / largo) * velocidad,
+            (dy / largo) * velocidad
+        );
+
+        if (dx !== 0) {
+            p.setFlipX(dx < 0);
+        }
+
+        const limites = this.limitesMundo;
+
+        if (!limites) return;
+
+        const x = Math.min(
+            Math.max(p.x, limites.x),
+            limites.x + limites.ancho
+        );
+
+        const y = Math.min(
+            Math.max(p.y, limites.y),
+            limites.y + limites.alto
+        );
+
+        if (x !== p.x || y !== p.y) {
+            p.setPosition(x, y);
+        }
     }
+
 
     // ---------- Guardado ----------
     capturarEstado() {
@@ -377,6 +521,7 @@ export default class EscenaBase extends Scene {
         return {
             pos_x: Math.round(this.personaje.x),
             pos_y: Math.round(this.personaje.y),
+
             estado_objetos: {
                 version: 1,
                 muertes: this.muertes,
@@ -403,16 +548,20 @@ export default class EscenaBase extends Scene {
     aplicarEstadoObjetos() {
         const estado = this.guardadoInicial?.estado_objetos;
 
-        // Recuperar las muertes de la partida guardada
+        // Recuperar las muertes de la partida guardada.
         this.muertes = Number(estado?.muertes) || 0;
 
         if (!estado) return;
 
         (estado.botones || []).forEach((g) => {
-            const boton = this.botones.find((b) => b.iid === g.iid);
+            const boton = this.botones.find(
+                (b) => b.iid === g.iid
+            );
+
             if (!boton || !g.activado) return;
 
             boton.activado = true;
+
             boton.objetoVisual.setTexture(
                 "boton_presionado",
                 boton.framePresionado
@@ -420,16 +569,23 @@ export default class EscenaBase extends Scene {
         });
 
         (estado.puertas || []).forEach((g) => {
-            const puerta = this.puertas.find((p) => p.iid === g.iid);
+            const puerta = this.puertas.find(
+                (p) => p.iid === g.iid
+            );
+
             if (!puerta || !g.abierta) return;
 
             puerta.abierta = true;
+
             this.matter.world.remove(puerta);
             puerta.objetoVisual.destroy();
         });
 
         (estado.cajas || []).forEach((g) => {
-            const caja = this.cajas.find((c) => c.iid === g.iid);
+            const caja = this.cajas.find(
+                (c) => c.iid === g.iid
+            );
+
             if (!caja) return;
 
             const x = Number(g.x);
@@ -445,19 +601,30 @@ export default class EscenaBase extends Scene {
     // ---------- Checkpoints y fin de nivel ----------
     activarCheckpoint(sensor) {
         if (sensor.activado) return;
+
         sensor.activado = true;
-        this.puntoRespawn = { x: sensor.position.x, y: sensor.position.y };
+
+        this.puntoRespawn = {
+            x: sensor.position.x,
+            y: sensor.position.y
+        };
+
         this.sound.play(SONIDOS_CONTACTO.pop.clave);
     }
 
     reaparecerPersonaje() {
         this.muertes++;
 
-        this.game.events.emit("muertes-actualizadas", this.muertes);
+        this.game.events.emit(
+            "muertes-actualizadas",
+            this.muertes
+        );
 
         const { x, y } = this.puntoRespawn;
+
         this.personaje.setPosition(x, y);
         this.personaje.setVelocity(0, 0);
+
         this.sound.play(SONIDOS_CONTACTO.pop.clave);
     }
 
@@ -466,20 +633,29 @@ export default class EscenaBase extends Scene {
 
         this.nivelTerminado = true;
 
-        // Comprobar el logro de completar el nivel 1 sin morir
+        // Comprobar el logro de completar el nivel 1 sin morir.
         if (this.claveJson === "nivel_1" && this.muertes === 0) {
             try {
-                const resultado = await registrarProgreso("sin_morir", 1);
+                const resultado = await registrarProgreso(
+                    "sin_morir",
+                    1
+                );
 
                 if (resultado.nuevo) {
-                    this.game.events.emit("logro-desbloqueado", resultado);
+                    this.game.events.emit(
+                        "logro-desbloqueado",
+                        resultado
+                    );
                 }
             } catch (error) {
-                console.error("Error al registrar el logro Sin Morir:", error);
+                console.error(
+                    "Error al registrar el logro Sin Morir:",
+                    error
+                );
             }
         }
 
-        // Completar el nivel aunque falle el registro del logro
+        // Completar el nivel aunque falle el registro del logro.
         this.game.events.emit("nivel-completado");
     }
 
@@ -488,8 +664,11 @@ export default class EscenaBase extends Scene {
         this.matter.world.on("collisionstart", (evento) => {
             evento.pairs.forEach(({ bodyA, bodyB }) => {
                 const detectable =
-                    bodyA.tags?.includes("detectable") || bodyB.tags?.includes("detectable");
+                    bodyA.tags?.includes("detectable") ||
+                    bodyB.tags?.includes("detectable");
+
                 if (!detectable) return;
+
                 this.resolverInteraccion(bodyA, bodyB);
             });
         });
@@ -497,17 +676,20 @@ export default class EscenaBase extends Scene {
 
     resolverInteraccion(bodyA, bodyB) {
         const obtenerCuerpoPrincipal = (body) =>
-            body.parent && body.parent !== body ? body.parent : body;
+            body.parent && body.parent !== body
+                ? body.parent
+                : body;
 
         const cuerpoA = obtenerCuerpoPrincipal(bodyA);
         const cuerpoB = obtenerCuerpoPrincipal(bodyB);
 
-        const accionable = [cuerpoA, cuerpoB].find((body) =>
-            body.tags?.includes("accionable")
+        const accionable = [cuerpoA, cuerpoB].find(
+            (body) => body.tags?.includes("accionable")
         );
 
         if (accionable) {
-            const otroCuerpo = accionable === cuerpoA ? cuerpoB : cuerpoA;
+            const otroCuerpo =
+                accionable === cuerpoA ? cuerpoB : cuerpoA;
 
             if (!otroCuerpo.peso) return;
 
@@ -542,17 +724,19 @@ export default class EscenaBase extends Scene {
                 );
 
                 this.sound.play(SONIDOS_CONTACTO.pop.clave);
+
                 return;
             }
 
-            // Comportamiento de la puerta
+            // Comportamiento de la puerta.
             if (accionable.label === "Puerta") {
                 return;
             }
         }
 
         const esPersonaje = (body) =>
-            body === this.personaje.body || body.parent === this.personaje.body;
+            body === this.personaje.body ||
+            body.parent === this.personaje.body;
 
         let objeto;
 

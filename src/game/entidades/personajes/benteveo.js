@@ -65,6 +65,9 @@ export function iniciarBenteveo(personaje) {
     // Vuela: el agua no lo flota ni lo frena (ver sistemas/agua.js)
     personaje.ignoraAgua = true;
 
+    personaje.factorVelocidad ??= 1;
+    personaje.factorGravedad ??= 1;
+
     personaje.setTexture("bv_benteveo_1");
 
     if (!personaje.scene.anims.exists("vuelo_benteveo")) {
@@ -82,17 +85,7 @@ export function iniciarBenteveo(personaje) {
         });
 
         // dentro de iniciarBenteveo:
-personaje.factorVelocidad = 1;
-personaje.factorGravedad = 1;
 
-// dentro de mover():
-const vMax = VELOCIDAD_MAX_X * this.factorVelocidad;
-const acel = ACELERACION_X * this.factorVelocidad;
-// ...
-vx = AVANCE_AUTOMATICO * this.factorVelocidad;                          // en la rama de avance automático
-vx = Phaser.Math.Clamp(vx + dir * acel * paso, -vMax, vMax);            // en la rama normal
-// ...
-let vy = this.body.velocity.y + GRAVEDAD * this.factorGravedad * paso;
     }
 
     personaje.play("vuelo_benteveo");
@@ -142,34 +135,49 @@ let vy = this.body.velocity.y + GRAVEDAD * this.factorGravedad * paso;
     // ==========================================================
     // MOVIMIENTO
     // ==========================================================
-    personaje.mover = function (teclas, teclasWASD, delta) {
+    personaje.mover = function (teclas, delta) {
         const justDown = Phaser.Input.Keyboard.JustDown;
 
-        const izq = teclas.left.isDown || teclasWASD.A.isDown;
-        const der = teclas.right.isDown || teclasWASD.D.isDown;
-        const aleteo = justDown(teclas.up) || justDown(teclasWASD.W) || justDown(teclasWASD.SPACE);
-        const mantiene = teclas.up.isDown || teclasWASD.W.isDown || teclasWASD.SPACE.isDown;
+        const izq = teclas.izquierda.isDown;
+        const der = teclas.derecha.isDown;
+
+        // Aletear ocurre una sola vez por pulsación.
+        const aleteo = justDown(teclas.aletear);
+
+        // Planear funciona mientras mantenemos la tecla.
+        const mantiene = teclas.planear.isDown;
 
         const paso = delta / 16.67;
 
         // ---- Horizontal ----
+        const vMax = VELOCIDAD_MAX_X * this.factorVelocidad;
+        const acel = ACELERACION_X * this.factorVelocidad;
+
         let vx = this.body.velocity.x;
 
         if (AVANCE_AUTOMATICO > 0) {
-            vx = AVANCE_AUTOMATICO;
+            vx = AVANCE_AUTOMATICO * this.factorVelocidad;
         } else {
             const dir = (der ? 1 : 0) - (izq ? 1 : 0);
 
             if (dir !== 0) {
-                vx = Phaser.Math.Clamp(vx + dir * ACELERACION_X * paso, -VELOCIDAD_MAX_X, VELOCIDAD_MAX_X);
+                vx = Phaser.Math.Clamp(
+                    vx + dir * acel * paso,
+                    -vMax,
+                    vMax
+                );
+
                 this.setFlipX(dir < 0);
             } else {
-                vx = Math.abs(vx) < 0.1 ? 0 : vx * Math.pow(FRENADO_X, paso);
+                vx = Math.abs(vx) < 0.1
+                    ? 0
+                    : vx * Math.pow(FRENADO_X, paso);
             }
         }
 
         // ---- Vertical ----
-        let vy = this.body.velocity.y + GRAVEDAD * paso;
+        let vy = this.body.velocity.y +
+            GRAVEDAD * this.factorGravedad * paso;
 
         if (aleteo) {
             vy = FUERZA_ALETEO;

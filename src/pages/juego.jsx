@@ -11,6 +11,7 @@ import { iniciarNivel, completarNivel } from '../api/niveles';
 import { obtenerUltimoGuardado } from '../api/checkpoint';
 import NotificacionLogro from '../componentes/notificar/notificarLogro';
 import { puedeVerPanelQA, refrescarSesion } from "../game/utilidades/permisos.js";
+import { obtenerConfiguracion } from '../api/configuracion';
 import './juego.css';
 
 // La pantalla de carga se queda al menos este tiempo
@@ -107,11 +108,30 @@ export default function Juego({ id }) {
                 }
             }
 
+            // Obtener los controles personalizados
+            let controles = null;
+
+            try {
+                const respuesta = await obtenerConfiguracion();
+
+                controles = {
+                    carpincho: respuesta.configuracion.controles_carpincho,
+                    benteveo: respuesta.configuracion.controles_benteveo,
+                };
+            } catch (error) {
+                console.error(
+                    'No se pudieron obtener los controles:',
+                    error
+                );
+            }
+
             if (cancelado) return;
 
             // Crear Phaser
+
+            // Crear Phaser
             juego.current = new Phaser.Game(
-                crearConfig(contenedor.current, nivel, guardado)
+                crearConfig(contenedor.current, nivel, guardado, controles)
             );
 
             const game = juego.current;

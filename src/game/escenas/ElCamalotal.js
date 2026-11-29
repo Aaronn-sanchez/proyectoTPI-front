@@ -18,6 +18,7 @@ export default class ElCamalotal extends EscenaBase {
         // Mientras no haya tiles, los bloques se dibujan con el color del IntGrid de LDtk.
         // Cuando pintes los tiles, borrá esta línea (o ponela en false).
         this.mostrarColoresLDtk = true;
+        this.tipoPersonaje = "benteveo";
     }
 
     cargarAssetsExtra() {
@@ -46,8 +47,8 @@ export default class ElCamalotal extends EscenaBase {
         this.personaje.on("golpe", () => this.reaparecerPersonaje());
     }
 
-   alActualizar() {
-    if (!MUERE_EN_AGUA || this.ajustesQA.fantasma) return;
+    alActualizar() {
+        if (!MUERE_EN_AGUA || this.ajustesQA.fantasma) return;
 
         const cuerpo = this.personaje.body;
         if (this.aguas.some((a) => a.medirSumersion(cuerpo) > 0)) {
