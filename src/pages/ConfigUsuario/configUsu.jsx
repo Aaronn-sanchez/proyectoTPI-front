@@ -4,6 +4,8 @@ import './configUsu.css';
 import '../../componentes/btn-volver.css';
 import Layout from '../../componentes/Layout';
 import Caja from '../../componentes/Caja';
+import Controles from '../../componentes/Controles/controles'
+
 import {
     obtenerConfiguracion,
     actualizarConfiguracion,
@@ -21,6 +23,7 @@ export default function ConfigUsuario() {
     const [perfilSeleccionado, setPerfilSeleccionado] = useState(null);
     const [nuevoNombre, setNuevoNombre] = useState('');
     const [error, setError] = useState('');
+    const perfilActivo = perfiles.find((perfil) => perfil.es_activo);
 
     function mostrar(datos) {
         setVolumen(datos.configuracion.volumen_musica);

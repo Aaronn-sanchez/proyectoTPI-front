@@ -1,0 +1,62 @@
+/* Reutiliza las clases de configUsu.css (contenedor-ajustes, btn-idioma,
+   seccion-ajuste, subtitulo-perfiles). Acá solo lo propio de los controles. */
+
+.controles .fila-control {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 0;
+}
+
+.fila-control__accion {
+    min-width: 0;
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.btn-tecla {
+    flex-shrink: 0;
+    min-width: 128px;
+    box-sizing: border-box;
+    padding: 9px 12px;
+    border: 2px solid #3a3fb0;
+    border-radius: 8px;
+    background-color: #8584d0;
+    color: white;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-tecla--esperando {
+    background-color: #b3b9ea;
+    box-shadow: 0 0 0 2px white;
+}
+
+.btn-tecla:focus-visible,
+.controles .btn-idioma:focus-visible {
+    outline: 3px solid rgba(255, 255, 255, 0.85);
+    outline-offset: 2px;
+}
+
+@media screen and (max-width: 600px) {
+    .fila-control__accion {
+        font-size: 12px;
+    }
+
+    .btn-tecla {
+        min-width: 100px;
+        padding: 7px 9px;
+        font-size: 12px;
+    }
+}
+
+@media screen and (max-height: 450px) {
+    .btn-tecla {
+        padding: 5px 9px;
+        font-size: 12px;
+    }
+}

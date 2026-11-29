@@ -1,4 +1,3 @@
-
 .menu-container {
     position: fixed;
     top: 0;
@@ -76,4 +75,46 @@
         transform: none;
     }
 
+}
+
+/* Dos contenedores uno al lado del otro.
+   flex-wrap los apila solo cuando no entran: así funciona también con la
+   pantalla girada por CSS en celulares (donde el ancho real no coincide con
+   el de la ventana), sin depender de media queries. */
+
+.ajustes-pagina {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 20px;
+
+    width: calc(var(--ajustes-ancho) - 30px);
+    max-height: calc(var(--ajustes-alto) - 30px);
+    overflow-y: auto;
+    box-sizing: border-box;
+    z-index: 3;
+}
+
+/* 3 clases: gana sobre las reglas (y media queries) de .caja-menu-base.caja-ajustes */
+.ajustes-pagina .caja-menu-base.caja-ajustes {
+    flex: 1 1 360px;
+    width: auto;
+    max-width: 460px;
+    max-height: none;
+    overflow: visible;
+}
+
+.ajustes-pagina .contenedor-ajustes {
+    max-width: 100%;
+}
+
+@media screen and (max-width: 600px) {
+    .ajustes-pagina {
+        gap: 12px;
+    }
+
+    .ajustes-pagina .caja-menu-base.caja-ajustes {
+        flex-basis: 280px;
+    }
 }

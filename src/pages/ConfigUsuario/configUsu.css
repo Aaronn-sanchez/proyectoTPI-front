@@ -1,4 +1,3 @@
-
 @import url('https://fonts.googleapis.com/css2?family=Radio+Canada:wght@300;400;500;600;700&display=swap');
 
 /* ---------- Dimensiones de la pantalla ---------- */
@@ -93,11 +92,9 @@
     outline: none;
     cursor: pointer;
 
-    background: linear-gradient(
-        to right,
-        var(--oscuro) calc(12px + (100% - 24px) * var(--valor, 75) / 100),
-        var(--claro) calc(12px + (100% - 24px) * var(--valor, 75) / 100)
-    );
+    background: linear-gradient(to right,
+            var(--oscuro) calc(12px + (100% - 24px) * var(--valor, 75) / 100),
+            var(--claro) calc(12px + (100% - 24px) * var(--valor, 75) / 100));
 }
 
 .slider-musica::-webkit-slider-thumb {
