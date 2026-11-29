@@ -30,11 +30,30 @@
     display: block;
 }
 
-.contador-muertes {
+/* =================================
+   HUD SUPERIOR (muertes + Panel QA)
+   ================================= */
+
+.hud-superior {
     position: absolute;
     top: 20px;
+    right: 20px;
     z-index: 1000;
 
+    display: flex;
+    flex-direction: row-reverse;
+    /* el contador queda fijo en el borde y el botón QA aparece a su izquierda */
+    align-items: center;
+    gap: 10px;
+}
+
+/* El botón QA ya no se posiciona solo (antes estaba debajo del Menú) */
+.hud-superior .btn-abrir-qa {
+    position: static;
+    margin: 0;
+}
+
+.contador-muertes {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -46,6 +65,10 @@
     color: white;
     font-family: 'Radio Canada', sans-serif;
 }
+
+/* =================================
+   CELULAR
+   ================================= */
 
 @media screen and (max-width: 1024px) and (orientation: portrait) {
     .juego-pantalla {

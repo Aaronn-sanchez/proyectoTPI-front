@@ -312,12 +312,6 @@ export default function Juego({ id }) {
                 Menú
             </button>
 
-            {/* Botón del panel QA (justo debajo del botón Menú) */}
-            {puedeQA && listo && !pausado && !fin && !qaAbierto && (
-                <button className="btn-abrir-qa" onClick={() => setQaAbierto(true)}>
-                    Panel QA
-                </button>
-            )}
 
             {/* Panel QA */}
             {qaAbierto && (
@@ -344,9 +338,17 @@ export default function Juego({ id }) {
             )}
 
             {/* Contador de muertes */}
-            <div className="contador-muertes">
-                <span>💀:</span>
-                <strong>{muertes}</strong>
+            <div className="hud-superior">
+                <div className="contador-muertes">
+                    <span>💀:</span>
+                    <strong>{muertes}</strong>
+                </div>
+
+                {puedeQA && listo && !pausado && !fin && !qaAbierto && (
+                    <button className="btn-abrir-qa" onClick={() => setQaAbierto(true)}>
+                        Panel QA
+                    </button>
+                )}
             </div>
 
             {fin && (
