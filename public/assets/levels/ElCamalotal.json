@@ -3786,14 +3786,14 @@
 					"entityInstances": []
 				}
 			],
-			"__neighbours": [{ "levelIid": "db61d850-e4f0-11f1-a5a0-add842bee500", "dir": "n" }]
+			"__neighbours": [ { "levelIid": "db61d850-e4f0-11f1-a5a0-add842bee500", "dir": "n" }, { "levelIid": "00ebfba0-e4f0-11f1-a5a0-51614a4920f5", "dir": "e" } ]
 		},
 		{
 			"identifier": "Level_6",
 			"iid": "00ebfba0-e4f0-11f1-a5a0-51614a4920f5",
 			"uid": 87,
-			"worldX": 10020,
-			"worldY": 1849,
+			"worldX": 10015,
+			"worldY": 1839,
 			"worldDepth": 0,
 			"pxWid": 2080,
 			"pxHei": 768,
@@ -4165,7 +4165,7 @@
 					"entityInstances": []
 				}
 			],
-			"__neighbours": []
+			"__neighbours": [{ "levelIid": "f156b9a0-e4f0-11f1-a5a0-a1205a38fe27", "dir": "w" }]
 		}
 	],
 	"worlds": [],
