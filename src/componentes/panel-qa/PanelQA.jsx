@@ -1,93 +1,95 @@
 import { useState } from 'react';
 import Caja from '../Caja';
+import { SERVICIO, puedeServicio } from "../../game/utilidades/permisos.js";
 import './PanelQA.css';
 
-// Ejemplo: después vendrán de la partida
-const CHECKPOINTS = [1, 2, 3, 4];
+const NORMAL = { gravedad: 50, velocidad: 50, fantasma: false };
 
-export default function PanelQA({ onCerrar }) {
-    // Estos estados son solo visuales (pintan la barra y la bandera elegida)
-    const [gravedad, setGravedad] = useState(50);
-    const [velocidad, setVelocidad] = useState(55);
-    const [checkpoint, setCheckpoint] = useState(1);
+export default function PanelQA({ onCerrar, obtenerEscena }) {
+    const escena = obtenerEscena?.();
+    const inicial = escena?.ajustesQA ?? NORMAL;
+
+    const [gravedad, setGravedad] = useState(inicial.gravedad);
+    const [velocidad, setVelocidad] = useState(inicial.velocidad);
+    const [fantasma, setFantasma] = useState(inicial.fantasma ?? false);
+
+    const puede = {
+        gravedad: puedeServicio(SERVICIO.GRAVEDAD),
+        velocidad: puedeServicio(SERVICIO.VELOCIDAD),
+        fantasma: puedeServicio(SERVICIO.PAREDES),
+        checkpoint: puedeServicio(SERVICIO.CHECKPOINT),
+    };
+    const aviso = (ok) => (ok ? undefined : 'No tenés permiso para esto');
+
+    // Solo restablece lo que este usuario tiene permitido tocar
+    const restablecerAjustes = () => {
+        const cambios = {};
+
+        if (puede.gravedad) { setGravedad(NORMAL.gravedad); cambios.gravedad = NORMAL.gravedad; }
+        if (puede.velocidad) { setVelocidad(NORMAL.velocidad); cambios.velocidad = NORMAL.velocidad; }
+        if (puede.fantasma) { setFantasma(NORMAL.fantasma); cambios.fantasma = NORMAL.fantasma; }
+
+        escena?.aplicarAjustesQA(cambios);
+    };
 
     return (
         <div className="panel-qa-fondo" role="dialog" aria-modal="true" aria-label="Panel de QA Tester">
             <Caja>
                 <div className="panel-qa">
-                    <button type="button" className="panel-qa__cerrar" aria-label="Cerrar panel" onClick={onCerrar}>
-                        ✕
-                    </button>
-
+                    <button type="button" className="panel-qa__cerrar" aria-label="Cerrar panel" onClick={onCerrar}>✕</button>
                     <h1 className="panel-qa__titulo">Panel de QA Tester</h1>
 
-                    {/* ---------- Ajustes especiales ---------- */}
                     <section className="qa-ajustes">
                         <h2>Ajustes especiales</h2>
 
                         <div className="qa-ajustes__sliders">
-                            <label className="qa-control">
+                            <label className={`qa-control ${puede.gravedad ? '' : 'qa-bloqueado'}`} title={aviso(puede.gravedad)}>
                                 Gravedad
-                                <input
-                                    type="range"
-                                    className="slider-qa"
-                                    min="0"
-                                    max="100"
-                                    value={gravedad}
-                                    onChange={(e) => setGravedad(Number(e.target.value))}
-                                    style={{ '--valor': gravedad }}
-                                />
+                                <input type="range" className="slider-qa" min="0" max="100"
+                                    value={gravedad} disabled={!puede.gravedad}
+                                    onChange={(e) => {
+                                        const v = Number(e.target.value);
+                                        setGravedad(v);
+                                        escena?.aplicarAjustesQA({ gravedad: v });
+                                    }}
+                                    style={{ '--valor': gravedad }} />
                             </label>
 
-                            <label className="qa-control">
+                            <label className={`qa-control ${puede.velocidad ? '' : 'qa-bloqueado'}`} title={aviso(puede.velocidad)}>
                                 Velocidad
-                                <input
-                                    type="range"
-                                    className="slider-qa"
-                                    min="0"
-                                    max="100"
-                                    value={velocidad}
-                                    onChange={(e) => setVelocidad(Number(e.target.value))}
-                                    style={{ '--valor': velocidad }}
-                                />
+                                <input type="range" className="slider-qa" min="0" max="100"
+                                    value={velocidad} disabled={!puede.velocidad}
+                                    onChange={(e) => {
+                                        const v = Number(e.target.value);
+                                        setVelocidad(v);
+                                        escena?.aplicarAjustesQA({ velocidad: v });
+                                    }}
+                                    style={{ '--valor': velocidad }} />
                             </label>
                         </div>
 
-                        {/* Interruptor ON/OFF: lo resuelve el CSS, no necesita estado */}
-                        <label className="qa-interruptor">
-                            Atravesar paredes
-                            <input type="checkbox" role="switch" className="qa-interruptor__input" />
+                        <label className={`qa-interruptor ${puede.fantasma ? '' : 'qa-bloqueado'}`} title={aviso(puede.fantasma)}>
+                            Modo fantasma
+                            <input
+                                type="checkbox"
+                                role="switch"
+                                className="qa-interruptor__input"
+                                checked={fantasma}
+                                disabled={!puede.fantasma}
+                                onChange={(e) => {
+                                    setFantasma(e.target.checked);
+                                    escena?.aplicarAjustesQA({ fantasma: e.target.checked });
+                                }}
+                            />
                             <span className="qa-interruptor__pista" aria-hidden="true" />
                         </label>
                     </section>
 
-                    {/* ---------- Checkpoints ---------- */}
-                    <section className="qa-checkpoints">
-                        <h2>Checkpoints</h2>
-                        <p className="qa-checkpoints__subtitulo">Elige a que punto de la partida quieres ir</p>
+                    <button type="button" className="qa-restablecer" onClick={restablecerAjustes}>
+                        Restablecer
+                    </button>
 
-                        <div className="qa-recorrido">
-                            {CHECKPOINTS.map((n) => (
-                                <button
-                                    key={n}
-                                    type="button"
-                                    className={`qa-bandera ${checkpoint === n ? 'qa-bandera--elegida' : ''}`}
-                                    onClick={() => setCheckpoint(n)}
-                                    aria-pressed={checkpoint === n}
-                                    aria-label={`Checkpoint ${n}`}
-                                >
-                                    <svg viewBox="0 0 28 44" aria-hidden="true">
-                                        <line x1="8" y1="4" x2="8" y2="44" stroke="white" strokeWidth="2" />
-                                        <path d="M8 4 L26 10.5 L8 17 Z" fill="#e0453f" />
-                                    </svg>
-                                </button>
-                            ))}
-                            <div className="qa-recorrido__barra" />
-                        </div>
-
-                        <button type="button" className="qa-ir">
-                            Ir al checkpoint {checkpoint}→
-                        </button>
+                    <section className={`qa-checkpoints ${puede.checkpoint ? '' : 'qa-bloqueado'}`} title={aviso(puede.checkpoint)}>
                     </section>
                 </div>
             </Caja>

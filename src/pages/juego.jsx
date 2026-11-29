@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from 'react';
 import Phaser from 'phaser';
 import { useLocation } from 'wouter';
@@ -6,10 +5,12 @@ import { crearConfig } from '../game/config';
 import { obtenerNivel } from '../game/niveles';
 import MenuPausa from '../componentes/menuPausa/MenuPausa';
 import NivelCompletado from '../componentes/Nivel_Completado/NivelCompletado';
+import PanelQA from '../componentes/panel-qa/PanelQA';
 import PantallaCarga from './pantallaCarga/pantallaCarga';
 import { iniciarNivel, completarNivel } from '../api/niveles';
 import { obtenerUltimoGuardado } from '../api/checkpoint';
 import NotificacionLogro from '../componentes/notificar/notificarLogro';
+import { puedeVerPanelQA, refrescarSesion } from "../game/utilidades/permisos.js";
 import './juego.css';
 
 // La pantalla de carga se queda al menos este tiempo
@@ -41,6 +42,17 @@ export default function Juego({ id }) {
     function finalizarNotificacion() {
         setNotificacionLogro(null);
     }
+
+    // Panel QA
+    const [qaAbierto, setQaAbierto] = useState(false);
+    const [puedeQA, setPuedeQA] = useState(puedeVerPanelQA());
+
+    // Permisos al día cada vez que se entra a un nivel
+    useEffect(() => {
+        refrescarSesion()
+            .then(() => setPuedeQA(puedeVerPanelQA()))
+            .catch(() => { });
+    }, []);
 
     // Si el id no corresponde a un nivel jugable, vuelve al mapa
     useEffect(() => {
@@ -217,13 +229,13 @@ export default function Juego({ id }) {
         }
     }
 
-    // Pausar o reanudar la escena de Phaser
+    // Pausa o reanuda la escena de Phaser (también con el panel QA abierto)
     useEffect(() => {
         if (!nivel || !juego.current) return;
 
         const manager = juego.current.scene;
 
-        if (pausado || fin) {
+        if (pausado || fin || qaAbierto) {
             if (manager.isActive(nivel.clave)) {
                 manager.pause(nivel.clave);
             }
@@ -232,14 +244,16 @@ export default function Juego({ id }) {
                 manager.resume(nivel.clave);
             }
         }
-    }, [nivel, pausado, fin, autorizado]);
+    }, [nivel, pausado, fin, qaAbierto, autorizado]);
 
-    // Escape abre y cierra el menú de pausa
+    // Escape abre y cierra el menú de pausa (no mientras está cargando)
+    // Si el panel QA está abierto, Escape lo cierra
     useEffect(() => {
         const alApretar = (e) => {
-            if (e.key === 'Escape' && !fin && listo) {
-                setPausado((p) => !p);
-            }
+            if (e.key !== 'Escape' || fin || !listo) return;
+
+            if (qaAbierto) setQaAbierto(false);
+            else setPausado((p) => !p);
         };
 
         window.addEventListener('keydown', alApretar);
@@ -247,7 +261,7 @@ export default function Juego({ id }) {
         return () => {
             window.removeEventListener('keydown', alApretar);
         };
-    }, [fin, listo]);
+    }, [fin, listo, qaAbierto]);
 
     // Cargar una partida guardada
     function cargarGuardado(guardado) {
@@ -259,6 +273,7 @@ export default function Juego({ id }) {
 
         setGuardadoSeleccionado(guardado);
         setPausado(false);
+        setQaAbierto(false);
         setListo(false);
         setErrorCarga(false);
         inicioCarga.current = Date.now();
@@ -297,6 +312,21 @@ export default function Juego({ id }) {
                 Menú
             </button>
 
+            {/* Botón del panel QA (justo debajo del botón Menú) */}
+            {puedeQA && listo && !pausado && !fin && !qaAbierto && (
+                <button className="btn-abrir-qa" onClick={() => setQaAbierto(true)}>
+                    Panel QA
+                </button>
+            )}
+
+            {/* Panel QA */}
+            {qaAbierto && (
+                <PanelQA
+                    onCerrar={() => setQaAbierto(false)}
+                    obtenerEscena={() => juego.current?.scene.getScene(nivel.clave)}
+                />
+            )}
+
             {pausado && !fin && (
                 <MenuPausa
                     idNivel={idNivel}
@@ -305,6 +335,7 @@ export default function Juego({ id }) {
                             ?.scene.getScene(nivel.clave)
                             ?.capturarEstado()
                     }
+                    obtenerEscena={() => juego.current?.scene.getScene(nivel.clave)}
                     onSeleccionar={cargarGuardado}
                     onContinuar={() => setPausado(false)}
                     onAjustes={() => setLocation('/ajustes')}
@@ -312,6 +343,7 @@ export default function Juego({ id }) {
                 />
             )}
 
+            {/* Contador de muertes */}
             <div className="contador-muertes">
                 <span>💀:</span>
                 <strong>{muertes}</strong>

@@ -1,33 +1,40 @@
 import Phaser from 'phaser';
-
-const width = window.innerWidth;
-const height = window.innerHeight;
-const DEBUG = import.meta.env.DEV && import.meta.env.VITE_DEBUG === 'true';
-
-// nivel: una entrada de NIVELES ({ escena, clave, nombre })
+import { GRAVEDAD_BASE } from './configs/constantes';
 export function crearConfig(contenedor, nivel, guardadoInicial = null) {
+    const width = Math.max(window.innerWidth, window.innerHeight);
+    const height = Math.min(window.innerWidth, window.innerHeight);
+
     return {
         type: Phaser.AUTO,
-        width: width,
-        height: height,
+        width,
+        height,
         parent: contenedor,
         pixelArt: true,
+
         physics: {
             default: 'matter',
-            matter: { gravity: { y: 1.2 }, debug: DEBUG }
+            matter: {
+                gravity: { y: GRAVEDAD_BASE },
+                debug: true
+            }
         },
+
         scale: {
             mode: Phaser.Scale.FIT,
             autoCenter: Phaser.Scale.CENTER_BOTH,
-            width: width,
-            height: height
+            width,
+            height
         },
-        // La escena se agrega al arrancar, pasándole el guardado por init(data)
-        scene: [],
-        callbacks: {
-            postBoot: (game) => {
-                game.scene.add(nivel.clave, nivel.escena, true, { guardado: guardadoInicial });
+
+        scene: [
+            class extends nivel.escena {
+                init(data) {
+                    super.init({
+                        ...data,
+                        guardado: guardadoInicial
+                    });
+                }
             }
-        }
+        ]
     };
 }
