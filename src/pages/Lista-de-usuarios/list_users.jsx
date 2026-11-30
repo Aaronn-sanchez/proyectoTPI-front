@@ -20,10 +20,8 @@ export default function ListaUsers() {
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState('');
 
-    // null = modo "crear rol nuevo"; un id = modo "editar ese rol"
     const [rolActivo, setRolActivo] = useState(null);
 
-    // Formulario de rol nuevo
     const [nombreRol, setNombreRol] = useState('');
     const [usuariosNuevoRol, setUsuariosNuevoRol] = useState([]);
     const [serviciosNuevoRol, setServiciosNuevoRol] = useState([]);
@@ -32,7 +30,6 @@ export default function ListaUsers() {
     const [ocupado, setOcupado] = useState(false);
     const [errorRoles, setErrorRoles] = useState('');
 
-    // Edición del nombre de un usuario
     const [editando, setEditando] = useState(null);
     const [nombreEditado, setNombreEditado] = useState('');
     const [errorEdicion, setErrorEdicion] = useState('');
@@ -63,7 +60,6 @@ export default function ListaUsers() {
         return usuario.roles.some((r) => r.id_rol === idRol);
     }
 
-    // ----- Roles -----
 
     function elegirRol(idRol) {
         setRolActivo((actual) => (actual === idRol ? null : idRol));
@@ -158,10 +154,6 @@ export default function ListaUsers() {
         );
     }
 
-    // ----- Usuarios -----
-
-    // Con un rol elegido, tocar un usuario le asigna o le quita ese rol.
-    // Sin rol elegido, tocar un usuario lo suma o lo saca del rol nuevo.
     async function tocarUsuario(usuario) {
         if (editando === usuario.id_usuario || ocupado) return;
 
@@ -250,7 +242,6 @@ export default function ListaUsers() {
                         )}
 
                         {usuarios.map((u) => {
-                            // Violeta: tiene el rol que se está viendo, o está elegido para el rol nuevo
                             const elegido = rolActivo === null
                                 ? usuariosNuevoRol.includes(u.id_usuario)
                                 : tieneRol(u, rolActivo);
