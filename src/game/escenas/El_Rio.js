@@ -7,7 +7,7 @@ export default class TutorialBasico extends EscenaBase {
             "El_Rio",                    // clave de la escena
             "nivel_2",                           // clave del JSON en caché
             "Level_0",                           // identificador del nivel en LDtk
-            "/assets/levels/ElRio.json"  // ruta del JSON
+            "/assets/levels/elRio.json"  // ruta del JSON
         );
     }
 
