@@ -122,7 +122,7 @@ export function iniciarBenteveo(personaje) {
             else if (esPropio(bodyB)) otro = bodyA;
             else continue;
 
-            if (otro.isSensor || muros.includes(otro)) continue;
+            if (otro.isSensor || muros.includes(otro) || otro.label === "limite_sala") continue;
 
             personaje.emit("golpe", otro.label);
             return;

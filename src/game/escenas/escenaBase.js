@@ -11,7 +11,7 @@ import {
     VALOR_QA_NORMAL,
     VELOCIDAD_FANTASMA,
 } from "../configs/constantes.js";
-
+import { crearLimitesSalas } from "../sistemas/limitesSalas.js";
 import { buscarCapa } from "../sistemas/utilidadesLDtk.js";
 import { crearCapasVisuales } from "../sistemas/capasVisuales.js";
 import { crearColisiones } from "../sistemas/colisiones.js";
@@ -124,8 +124,11 @@ export default class EscenaBase extends Scene {
             limites.x,
             limites.y,
             limites.ancho,
-            limites.alto
+            limites.alto,
+            64,
+            false, false, false, false   // sin muros del rectángulo grande
         );
+        crearLimitesSalas(this, this.datosLDtk.levels);
 
         this.crearMundo(this.datosLDtk);
         this.aplicarEstadoObjetos();
