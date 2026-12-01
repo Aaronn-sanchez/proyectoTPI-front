@@ -7,6 +7,7 @@ import { eliminarCuenta, actualizarNombre } from "../../api/auth";
 export default function Perfil() {
 
     const usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
+    const servicios = JSON.parse(localStorage.getItem('servicios') || '[]');
 
     const handleActualizarNombre = async () => {
         const nuevoNombre = window.prompt(
@@ -90,6 +91,14 @@ export default function Perfil() {
 
                 <div className="roles-asignados">
                     <h3>Privilegios concedidos:</h3>
+
+                    <div className="lista-privilegios">
+                        {servicios.map((servicio) => (
+                            <div className="rol_tarjetita_perfil" key={servicio}>
+                                {servicio.replaceAll('_', ' ')}
+                            </div>
+                        ))}
+                    </div>
                 </div>
 
                 <div className="acciones-perfil">
