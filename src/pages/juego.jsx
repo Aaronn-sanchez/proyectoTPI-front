@@ -14,7 +14,6 @@ import { puedeVerPanelQA, refrescarSesion } from "../game/utilidades/permisos.js
 import { obtenerConfiguracion } from '../api/configuracion';
 import './juego.css';
 
-// La pantalla de carga se queda al menos este tiempo
 const MIN_CARGA_MS = 1500;
 
 // Tiempo máximo de espera para cargar el nivel
@@ -44,11 +43,10 @@ export default function Juego({ id }) {
         setNotificacionLogro(null);
     }
 
-    // Panel QA
+
     const [qaAbierto, setQaAbierto] = useState(false);
     const [puedeQA, setPuedeQA] = useState(puedeVerPanelQA());
 
-    // Permisos al día cada vez que se entra a un nivel
     useEffect(() => {
         refrescarSesion()
             .then(() => setPuedeQA(puedeVerPanelQA()))
@@ -127,16 +125,14 @@ export default function Juego({ id }) {
 
             if (cancelado) return;
 
-            // Crear Phaser
 
-            // Crear Phaser
+            
             juego.current = new Phaser.Game(
                 crearConfig(contenedor.current, nivel, guardado, controles)
             );
 
             const game = juego.current;
 
-            // Escuchar actualizaciones de muertes
             alActualizarMuertes = (cantidad) => {
                 setMuertes(cantidad);
             };
@@ -146,7 +142,6 @@ export default function Juego({ id }) {
                 alActualizarMuertes
             );
 
-            // Sonido y notificación de logros
             const sonidoTrofeo = new Audio('/assets/audio/ps4-trophy.mp3');
 
             alDesbloquearLogro = (logro) => {
@@ -166,7 +161,6 @@ export default function Juego({ id }) {
                 alDesbloquearLogro
             );
 
-            // La escena avisa cuando terminó de cargar
             alTerminar = () => {
                 terminado = true;
 
@@ -283,7 +277,6 @@ export default function Juego({ id }) {
         };
     }, [fin, listo, qaAbierto]);
 
-    // Cargar una partida guardada
     function cargarGuardado(guardado) {
         const confirmar = window.confirm(
             '¿Estás seguro de que quieres cargar esta partida?\n\nSe perderá el progreso que no hayas guardado.'

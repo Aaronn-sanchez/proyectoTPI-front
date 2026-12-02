@@ -63,8 +63,6 @@ export default function ListaUsers() {
         return usuario.roles.some((r) => r.id_rol === idRol);
     }
 
-    // ----- Roles -----
-
     function elegirRol(idRol) {
         setRolActivo((actual) => (actual === idRol ? null : idRol));
         setErrorRoles('');
@@ -158,7 +156,7 @@ export default function ListaUsers() {
         );
     }
 
-    // ----- Usuarios -----
+
 
     // Con un rol elegido, tocar un usuario le asigna o le quita ese rol.
     // Sin rol elegido, tocar un usuario lo suma o lo saca del rol nuevo.
