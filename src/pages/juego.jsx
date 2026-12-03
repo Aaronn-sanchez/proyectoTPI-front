@@ -43,7 +43,6 @@ export default function Juego({ id }) {
         setNotificacionLogro(null);
     }
 
-
     const [qaAbierto, setQaAbierto] = useState(false);
     const [puedeQA, setPuedeQA] = useState(puedeVerPanelQA());
 
