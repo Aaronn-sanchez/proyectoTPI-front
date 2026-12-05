@@ -129,9 +129,7 @@ export default function ControlesPersonaje({
         if (!accionActiva) return;
 
         function capturarTecla(evento) {
-            // Escape cancela la asignación
 
-            // Escape cancela la asignación
             if (evento.code === 'Escape') {
                 evento.preventDefault();
                 setAccionActiva(null);

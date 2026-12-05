@@ -1,6 +1,3 @@
-// Datos curiosos que se muestran en la pantalla de carga.
-// Tip: mantené cada texto en ~105 caracteres o menos para que entre en la nube.
-
 export const DATOS_CURIOSOS = [
     // --- Carpinchos ---
     "¡Sabías que los carpinchos que viven en cautiverio o bajo cuidado, pueden vivir hasta los 15 años!",

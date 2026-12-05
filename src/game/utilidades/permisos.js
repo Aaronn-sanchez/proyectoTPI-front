@@ -3,9 +3,10 @@ import { obtenerPerfil } from '../../api/auth.js';
 const ROL_QA = 2;
 export const SERVICIO = {
     GRAVEDAD: 'gravedad',
-    VELOCIDAD: 'Modificar_velocidad',               
-    PAREDES: 'Atravesar_paredes',       
+    VELOCIDAD: 'Modificar_velocidad',
+    PAREDES: 'Atravesar_paredes',
 };
+
 const SERVICIOS_QA = Object.values(SERVICIO);
 
 function leerUsuario() {

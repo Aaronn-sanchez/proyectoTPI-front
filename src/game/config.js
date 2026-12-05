@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { GRAVEDAD_BASE } from './configs/constantes';
+
 export function crearConfig(contenedor, nivel, guardadoInicial = null, controlesIniciales = null) {
     const width = Math.max(window.innerWidth, window.innerHeight);
     const height = Math.min(window.innerWidth, window.innerHeight);
@@ -15,7 +16,7 @@ export function crearConfig(contenedor, nivel, guardadoInicial = null, controles
             default: 'matter',
             matter: {
                 gravity: { y: GRAVEDAD_BASE },
-                debug: true
+                debug: false
             }
         },
 

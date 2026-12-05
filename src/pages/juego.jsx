@@ -52,7 +52,7 @@ export default function Juego({ id }) {
     useEffect(() => {
         refrescarSesion()
             .then(() => setPuedeQA(puedeVerPanelQA()))
-            .catch(() => { });
+
     }, []);
 
     // Si el id no corresponde a un nivel jugable, vuelve al mapa

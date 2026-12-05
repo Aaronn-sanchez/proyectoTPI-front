@@ -27,10 +27,10 @@ export default function Menu() {
                     </Link>
 
                     {esQA() && (
-    <Link href="/listaUsuarios" className="btn-menu">
-        Lista de usuarios
-    </Link>
-)}
+                        <Link href="/listaUsuarios" className="btn-menu">
+                            Lista de usuarios
+                        </Link>
+                    )}
 
                     <Link href="/ajustes" className="btn-menu">
                         Ajustes
@@ -39,7 +39,7 @@ export default function Menu() {
                     <Link href="/niveles" className="btn-menu">
                         Lista de niveles
                     </Link>
-                    
+
                 </div>
             </CajaMenu>
         </Layout>
