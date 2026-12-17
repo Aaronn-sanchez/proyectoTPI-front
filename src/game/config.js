@@ -11,6 +11,8 @@ export function crearConfig(contenedor, nivel, guardadoInicial = null, controles
         height,
         parent: contenedor,
         pixelArt: true,
+        // antialias: true,
+        // roundPixels: true,
 
         physics: {
             default: 'matter',

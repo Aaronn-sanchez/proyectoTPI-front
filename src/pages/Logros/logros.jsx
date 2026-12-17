@@ -55,7 +55,7 @@ export default function Logros() {
         <Layout>
             <CajaMenu>
                 <h1 className="titulo-logros">Mis logros</h1>
-                
+
                 <main className="contenedor-de-logros">
                     {cargando && <p className="logros-mensaje">Cargando logros...</p>}
 

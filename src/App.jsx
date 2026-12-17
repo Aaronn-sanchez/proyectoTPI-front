@@ -56,7 +56,6 @@ export default function App() {
       <Route path="/cargando" component={PantallaCarga} />
       <Route path="/panel" component={PanelQA} />
 
-
       <Route>Página no encontrada</Route>
     </Switch>
   );
