@@ -4,11 +4,13 @@ import EscenaBase from "./escenaBase.js";
 export default class TutorialBasico extends EscenaBase {
     constructor() {
         super(
-            "tutorialBasico",                    // clave de la escena
-            "nivel_0",                           // clave del JSON en caché
-            "Level_0",                           // identificador del nivel en LDtk
-            "/assets/levels/humedal_level.json"  // ruta del JSON
+            "tutorialBasico",
+            "nivel_0",
+            "Level_0",
+            "/assets/levels/humedal_level.json"
         );
+
+        this.limiteCamaraPorSala = true;
     }
 
     // Gancho: zoom dinámico del tramo de bajada + parallax del cielo

@@ -25,7 +25,7 @@ import { crearFinNivel } from "../sistemas/finNivel.js";
 import { crearAgua, actualizarAguas } from "../sistemas/agua.js";
 import { crearNubes } from "../sistemas/nubes.js";
 
-import { CONTROLES_POR_DEFECTO } from "../configs/controlesPorDefecto.js";
+import { CONTROLES_POR_DEFECTO } from "../configs/controlesPorDefecto.js"
 
 import wachin from "../entidades/clases/wachin.js";
 import {
@@ -35,12 +35,18 @@ import {
 
 import { registrarProgreso } from "../../api/logros.js";
 
+// Qué tan rápido sigue la cámara al nuevo límite inferior (más alto = más rápido)
+const VELOCIDAD_LIMITE = 3;
+
 export default class EscenaBase extends Scene {
     constructor(clave, claveJson, idNivelLDtk, rutaJson) {
         super(clave);
         this.claveJson = claveJson;
         this.idNivelLDtk = idNivelLDtk;
         this.rutaJson = rutaJson;
+
+        // true = el borde inferior de la cámara sigue a la sala donde está el personaje
+        this.limiteCamaraPorSala = false;
     }
 
     init(data) {
@@ -149,6 +155,7 @@ export default class EscenaBase extends Scene {
             this.input.keyboard.enableGlobalCapture();
         });
 
+        this.iniciarLimiteCamara();
         this.alCrear();
 
         this.game.events.emit("muertes-actualizadas", this.muertes);
@@ -162,11 +169,57 @@ export default class EscenaBase extends Scene {
 
         this.moverPersonaje(delta);
         this.alActualizar(tiempo, delta);
+
+        if (this.limiteCamaraPorSala) this.suavizarLimiteCamara(delta);
     }
 
     cargarAssetsExtra() { }
     alCrear() { }
     alActualizar(tiempo, delta) { }
+
+    // ---------- Límite de cámara por sala ----------
+    iniciarLimiteCamara() {
+        if (!this.limiteCamaraPorSala) return;
+
+        // Arranca ya en el límite de la sala inicial, sin animación
+        this.limiteInferior = this.fondoDeSala(this.personaje.x)
+            ?? this.limitesMundo.y + this.limitesMundo.alto;
+        this.aplicarLimiteCamara();
+    }
+
+    // Y del borde inferior de la sala que contiene esa X (null si cae entre salas)
+    fondoDeSala(x) {
+        const sala = this.datosLDtk.levels.find(
+            (s) => x >= s.worldX && x < s.worldX + s.pxWid
+        );
+        return sala ? sala.worldY + sala.pxHei : null;
+    }
+
+    suavizarLimiteCamara(delta) {
+        const objetivo = this.fondoDeSala(this.personaje.x);
+        if (objetivo === null) return; // entre salas: se mantiene el último
+
+        const diferencia = objetivo - this.limiteInferior;
+        if (Math.abs(diferencia) < 0.5) {
+            if (diferencia === 0) return;
+            this.limiteInferior = objetivo;
+        } else {
+            const factor = Math.min(1, (delta / 1000) * VELOCIDAD_LIMITE);
+            this.limiteInferior += diferencia * factor;
+        }
+
+        this.aplicarLimiteCamara();
+    }
+
+    aplicarLimiteCamara() {
+        const lim = this.limitesMundo;
+        this.cameras.main.setBounds(
+            lim.x,
+            lim.y,
+            lim.ancho,
+            this.limiteInferior - lim.y
+        );
+    }
 
     configurarEventosLogros() {
         this.personaje.on("saltar", async () => {
