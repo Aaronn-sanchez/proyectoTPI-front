@@ -6,6 +6,8 @@ import Layout from '../../componentes/Layout';
 import Caja from '../../componentes/Caja';
 import Controles from '../../componentes/Controles/controles'
 import { CONTROLES_POR_DEFECTO } from '../../game/configs/controlesPorDefecto';
+import useModoEntrada from '../../hooks/useModoEntrada';
+import { LISTA_MODOS } from '../../game/utilidades/modoEntrada';
 
 import {
     obtenerConfiguracion,
@@ -16,6 +18,8 @@ import {
 } from '../../api/configuracion';
 
 export default function ConfigUsuario() {
+    const { modo, setModo, hayTactil, mostrarTactil, tecladoActivo } = useModoEntrada();
+    const modoElegido = LISTA_MODOS.find((m) => m.id === modo);
     const [volumen, setVolumen] = useState(100);
     const [idioma, setIdioma] = useState(0);
     const [perfiles, setPerfiles] = useState([]);
@@ -149,6 +153,34 @@ export default function ConfigUsuario() {
                                     >
                                         Español
                                     </button>
+
+                                    <section className="seccion-ajuste">
+                                        <h2>Modo de entrada</h2>
+
+                                        <div className="contenedor-idiomas contenedor-modos" role="radiogroup" aria-label="Modo de entrada">
+                                            {LISTA_MODOS.map((m) => (
+                                                <button
+                                                    key={m.id}
+                                                    type="button"
+                                                    role="radio"
+                                                    aria-checked={modo === m.id}
+                                                    className={`btn-idioma ${modo === m.id ? 'btn-idioma--activo' : ''}`}
+                                                    onClick={() => setModo(m.id)}
+                                                >
+                                                    {m.nombre}
+                                                </button>
+                                            ))}
+                                        </div>
+
+                                        <p className="subtitulo-perfiles">{modoElegido?.descripcion}</p>
+
+                                        {/* Informativo, para poder probar la detección */}
+                                        <p className="subtitulo-perfiles">
+                                            Pantalla táctil: {hayTactil ? 'detectada' : 'no detectada'} ·
+                                            Botones: {mostrarTactil ? 'sí' : 'no'} ·
+                                            Teclado: {tecladoActivo ? 'sí' : 'no'}
+                                        </p>
+                                    </section>
 
                                     <button
                                         type="button"
