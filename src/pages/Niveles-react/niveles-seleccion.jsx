@@ -1,4 +1,5 @@
 import './niveles-select.css';
+import { entrarPantallaCompleta } from '../../game/utilidades/pantallaCompleta.js';
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { obtenerProgreso } from '../../api/niveles';
@@ -9,6 +10,7 @@ import nivel2 from '../../imagenes-react/nivel2-img.svg';
 import nivel3 from '../../imagenes-react/nivel3-img.svg';
 import nivel4 from '../../imagenes-react/nivel4-img.svg';
 import nivel5 from '../../imagenes-react/nivel5-img.svg';
+
 
 const NIVELES = [
     { id: 0, img: basic, clase: 'nivel-basico', alt: 'Nivel básico' },
@@ -139,7 +141,7 @@ export default function Niveles() {
                     );
 
                     return !bloqueado && esJugable(id)
-                        ? <Link key={id} href={rutaDe(id)}>{icono}</Link>
+                        ? <Link key={id} href={rutaDe(id)} onClick={entrarPantallaCompleta}>{icono}</Link>
                         : <div key={id}>{icono}</div>;
                 })}
             </div>
@@ -147,7 +149,10 @@ export default function Niveles() {
             <button
                 type="button"
                 className="niveles-boton niveles-boton--atras"
-                onClick={() => navigate('/menu')}
+                onClick={() => {
+                    entrarPantallaCompleta();
+                    navigate(rutaJugar);
+                }}
             >
                 ← Atrás
             </button>

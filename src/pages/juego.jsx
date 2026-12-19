@@ -12,7 +12,7 @@ import { obtenerUltimoGuardado } from '../api/checkpoint';
 import NotificacionLogro from '../componentes/notificar/notificarLogro';
 import { puedeVerPanelQA, refrescarSesion } from "../game/utilidades/permisos.js";
 import { obtenerConfiguracion } from '../api/configuracion';
-import { entrarPantallaCompleta, salirPantallaCompleta } from '../game/utilidades/pantallaCompleta.js';
+import { salirPantallaCompleta } from '../game/utilidades/pantallaCompleta.js';
 import './juego.css';
 
 // La pantalla de carga se queda al menos este tiempo
@@ -56,9 +56,7 @@ export default function Juego({ id }) {
 
     }, []);
 
-    // Pantalla completa al entrar al nivel; se sale al abandonarlo
     useEffect(() => {
-        entrarPantallaCompleta();
         return () => salirPantallaCompleta();
     }, []);
 
