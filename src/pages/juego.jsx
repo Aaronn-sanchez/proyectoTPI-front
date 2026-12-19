@@ -12,7 +12,7 @@ import { obtenerUltimoGuardado } from '../api/checkpoint';
 import NotificacionLogro from '../componentes/notificar/notificarLogro';
 import { puedeVerPanelQA, refrescarSesion } from "../game/utilidades/permisos.js";
 import { obtenerConfiguracion } from '../api/configuracion';
-import { salirPantallaCompleta } from '../game/utilidades/pantallaCompleta.js';
+import { entrarPantallaCompleta, salirPantallaCompleta } from '../game/utilidades/pantallaCompleta.js';
 import './juego.css';
 
 // La pantalla de carga se queda al menos este tiempo
@@ -59,6 +59,16 @@ export default function Juego({ id }) {
     useEffect(() => {
         return () => salirPantallaCompleta();
     }, []);
+
+    // Si el usuario sale de pantalla completa (Esc, F11...), se abre la pausa
+    useEffect(() => {
+        const alCambiar = () => {
+            if (!document.fullscreenElement && listo && !fin) setPausado(true);
+        };
+
+        document.addEventListener('fullscreenchange', alCambiar);
+        return () => document.removeEventListener('fullscreenchange', alCambiar);
+    }, [listo, fin]);
 
     // Si el id no corresponde a un nivel jugable, vuelve al mapa
     useEffect(() => {
@@ -356,7 +366,10 @@ export default function Juego({ id }) {
                     }
                     obtenerEscena={() => juego.current?.scene.getScene(nivel.clave)}
                     onSeleccionar={cargarGuardado}
-                    onContinuar={() => setPausado(false)}
+                    onContinuar={() => {
+                        entrarPantallaCompleta();
+                        setPausado(false);
+                    }}
                     onAjustes={() => setLocation('/ajustes')}
                     onSalir={() => setLocation('/niveles')}
                 />
