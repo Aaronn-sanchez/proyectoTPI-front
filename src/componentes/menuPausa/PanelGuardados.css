@@ -122,3 +122,41 @@
 .panel-error {
     color: #ffd1d1;
 }
+
+.pausa-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+}
+
+/* Contenedor que recorta el panel: así parece salir de detrás de la caja */
+.pausa-panel-wrap {
+    overflow: hidden;
+    max-width: 0;
+    opacity: 0;
+    transition: max-width 0.4s ease, opacity 0.3s ease;
+}
+
+.pausa-panel-wrap--abierto {
+    max-width: 340px;
+    /* 320 del panel + 12 de margen + un poco de aire */
+    opacity: 1;
+}
+
+.pausa-panel-wrap>.panel-guardados {
+    margin-left: 12px;
+    transform: translateX(-100%);
+    transition: transform 0.4s ease;
+}
+
+.pausa-panel-wrap--abierto>.panel-guardados {
+    transform: translateX(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .pausa-panel-wrap,
+    .pausa-panel-wrap>.panel-guardados {
+        transition: none;
+    }
+}

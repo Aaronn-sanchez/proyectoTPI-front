@@ -31,17 +31,27 @@ export default function MenuPausa({
                             </button>
                         )}
 
-                        <button className="pausa-btn" onClick={() => setPanelAbierto((a) => !a)}>
+                        <button
+                            className="pausa-btn"
+                            aria-expanded={panelAbierto}
+                            onClick={() => setPanelAbierto((a) => !a)}
+                        >
                             Guardar Partida
                         </button>
                     </div>
                 </CajaMenu>
 
-                <PanelGuardados
-                    idNivel={idNivel}
-                    obtenerEstado={obtenerEstado}
-                    onSeleccionar={onSeleccionar}
-                />
+                <div
+                    className={`pausa-panel-wrap${panelAbierto ? ' pausa-panel-wrap--abierto' : ''}`}
+                    aria-hidden={!panelAbierto}
+                    inert={!panelAbierto}
+                >
+                    <PanelGuardados
+                        idNivel={idNivel}
+                        obtenerEstado={obtenerEstado}
+                        onSeleccionar={onSeleccionar}
+                    />
+                </div>
             </div>
 
             {verPanelQA && panelQAAbierto && (
