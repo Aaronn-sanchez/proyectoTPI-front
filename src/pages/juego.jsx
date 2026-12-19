@@ -15,6 +15,7 @@ import { obtenerConfiguracion } from '../api/configuracion';
 import { entrarPantallaCompleta, salirPantallaCompleta } from '../game/utilidades/pantallaCompleta.js';
 import useModoEntrada from '../hooks/useModoEntrada';
 import { crearAccionesEntrada } from '../game/utilidades/accionesEntrada.js';
+import ControlesTactiles from '../componentes/controlesTactiles/ControlesTactiles';
 import './juego.css';
 
 // La pantalla de carga se queda al menos este tiempo
@@ -24,6 +25,7 @@ const MIN_CARGA_MS = 1500;
 const TIMEOUT_CARGA_MS = 30000;
 
 export default function Juego({ id }) {
+
     const idNivel = Number(id);
     const nivel = obtenerNivel(idNivel);
 
@@ -32,7 +34,7 @@ export default function Juego({ id }) {
     const inicioCarga = useRef(Date.now());
 
     const [entrada] = useState(crearAccionesEntrada);
-    const { tecladoActivo } = useModoEntrada();
+    const { tecladoActivo, mostrarTactil } = useModoEntrada();
     const [pausado, setPausado] = useState(false);
     const [autorizado, setAutorizado] = useState(false);
     const [fin, setFin] = useState(null);
@@ -126,11 +128,6 @@ export default function Juego({ id }) {
             cancelado = true;
         };
     }, [nivel, idNivel, setLocation]);
-
-    // efecto de prueba
-    useEffect(() => {
-        window.__entrada = entrada;
-    }, [entrada]);
 
     // Crear el juego de Phaser cuando la API da autorización
     useEffect(() => {
@@ -412,7 +409,9 @@ export default function Juego({ id }) {
                     onSalir={() => setLocation('/niveles')}
                 />
             )}
-
+            {mostrarTactil && listo && !pausado && !fin && !qaAbierto && (
+                <ControlesTactiles entrada={entrada} />
+            )}
             {/* Contador de muertes */}
             <div className="hud-superior">
                 <div className="contador-muertes">

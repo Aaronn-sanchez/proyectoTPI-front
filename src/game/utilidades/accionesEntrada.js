@@ -7,6 +7,8 @@ export function crearAccionesEntrada() {
     const punteros = Object.fromEntries(
         ACCIONES_TACTILES.map((a) => [a, new Set()])
     );
+    const oyentes = new Set();
+    let enAgua = false;
 
     return {
         // Se modifica en el lugar (nunca se reemplaza el objeto)
@@ -26,6 +28,27 @@ export function crearAccionesEntrada() {
 
         estaPresionada(accion) {
             return (punteros[accion]?.size ?? 0) > 0;
+        },
+
+        // ---- Estado del agua (lo escribe la escena, lo lee React) ----
+        getEnAgua() {
+            return enAgua;
+        },
+
+        setEnAgua(valor) {
+            if (valor === enAgua) return;
+            enAgua = valor;
+
+            // Si sale del agua con "bucear" apretado, se suelta solo
+            if (!valor) punteros.bucear.clear();
+
+            oyentes.forEach((aviso) => aviso());
+        },
+
+        // Para useSyncExternalStore
+        suscribir(aviso) {
+            oyentes.add(aviso);
+            return () => oyentes.delete(aviso);
         },
     };
 }

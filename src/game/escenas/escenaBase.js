@@ -38,6 +38,8 @@ import { registrarProgreso } from "../../api/logros.js";
 
 // Qué tan rápido sigue la cámara al nuevo límite inferior (más alto = más rápido)
 const VELOCIDAD_LIMITE = 3;
+// Sumersión (0 a 1) desde la que se habilita el botón táctil de bucear
+const UMBRAL_BOTON_BUCEAR = 0.3;
 
 export default class EscenaBase extends Scene {
     constructor(clave, claveJson, idNivelLDtk, rutaJson) {
@@ -156,6 +158,7 @@ export default class EscenaBase extends Scene {
             this.input.keyboard.resetKeys();
             this.input.keyboard.enableGlobalCapture();
         });
+        this.events.once("shutdown", () => this.entrada.setEnAgua(false));
 
         this.iniciarLimiteCamara();
         this.alCrear();
@@ -171,6 +174,7 @@ export default class EscenaBase extends Scene {
 
         this.moverPersonaje(delta);
         this.alActualizar(tiempo, delta);
+        this.entrada.setEnAgua((this.personaje.sumersion ?? 0) >= UMBRAL_BOTON_BUCEAR);
 
         if (this.limiteCamaraPorSala) this.suavizarLimiteCamara(delta);
     }
