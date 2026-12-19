@@ -12,8 +12,8 @@ import { obtenerUltimoGuardado } from '../api/checkpoint';
 import NotificacionLogro from '../componentes/notificar/notificarLogro';
 import { puedeVerPanelQA, refrescarSesion } from "../game/utilidades/permisos.js";
 import { obtenerConfiguracion } from '../api/configuracion';
+import { entrarPantallaCompleta, salirPantallaCompleta } from '../game/utilidades/pantallaCompleta.js';
 import './juego.css';
-import ModalConfirmar from '../componentes/modalConfirm/modalConfirmar';
 
 // La pantalla de carga se queda al menos este tiempo
 const MIN_CARGA_MS = 1500;
@@ -23,7 +23,6 @@ const TIMEOUT_CARGA_MS = 30000;
 
 export default function Juego({ id }) {
     const idNivel = Number(id);
-    const [guardadoPendiente, setGuardadoPendiente] = useState(null);
     const nivel = obtenerNivel(idNivel);
 
     const contenedor = useRef(null);
@@ -55,6 +54,12 @@ export default function Juego({ id }) {
         refrescarSesion()
             .then(() => setPuedeQA(puedeVerPanelQA()))
 
+    }, []);
+
+    // Pantalla completa al entrar al nivel; se sale al abandonarlo
+    useEffect(() => {
+        entrarPantallaCompleta();
+        return () => salirPantallaCompleta();
     }, []);
 
     // Si el id no corresponde a un nivel jugable, vuelve al mapa
@@ -274,9 +279,8 @@ export default function Juego({ id }) {
         const alApretar = (e) => {
             if (e.key !== 'Escape' || fin || !listo) return;
 
-            if (guardadoPendiente) setGuardadoPendiente(null);
-            else if (qaAbierto) setQaAbierto(false);
-            else setPausado((p) => !p)
+            if (qaAbierto) setQaAbierto(false);
+            else setPausado((p) => !p);
         };
 
         window.addEventListener('keydown', alApretar);
@@ -284,20 +288,15 @@ export default function Juego({ id }) {
         return () => {
             window.removeEventListener('keydown', alApretar);
         };
-    }, [fin, listo, qaAbierto, guardadoPendiente]);
+    }, [fin, listo, qaAbierto]);
+
     // Cargar una partida guardada
-    // Primero pide confirmación (modal propio)
     function cargarGuardado(guardado) {
-        setGuardadoPendiente(guardado);
-    }
+        const confirmar = window.confirm(
+            '¿Estás seguro de que quieres cargar esta partida?\n\nSe perderá el progreso que no hayas guardado.'
+        );
 
-    function cancelarCarga() {
-        setGuardadoPendiente(null);
-    }
-
-    function confirmarCarga() {
-        const guardado = guardadoPendiente;
-        setGuardadoPendiente(null);
+        if (!confirmar) return;
 
         setGuardadoSeleccionado(guardado);
         setPausado(false);
@@ -362,16 +361,6 @@ export default function Juego({ id }) {
                     onContinuar={() => setPausado(false)}
                     onAjustes={() => setLocation('/ajustes')}
                     onSalir={() => setLocation('/niveles')}
-                />
-            )}
-
-            {guardadoPendiente && (
-                <ModalConfirmar
-                    titulo="Cargar partida"
-                    mensaje={`¿Querés cargar «${guardadoPendiente.nombre}»? Se perderá el progreso que no hayas guardado.`}
-                    textoConfirmar="Cargar"
-                    onConfirmar={confirmarCarga}
-                    onCancelar={cancelarCarga}
                 />
             )}
 

@@ -21,8 +21,6 @@ export default function MenuPausa({
                     <div className="pausa-contenido">
                         <h2>Pausa</h2>
                         <button className="pausa-btn" onClick={onContinuar}>Seguir jugando</button>
-                        <button className="pausa-btn" onClick={onSalir}>Salir de la partida</button>
-                        <button className="pausa-btn" onClick={onAjustes}>Ajustes</button>
 
                         {/* QA Tester, o cualquiera con al menos un servicio habilitado */}
                         {verPanelQA && (
@@ -36,8 +34,10 @@ export default function MenuPausa({
                             aria-expanded={panelAbierto}
                             onClick={() => setPanelAbierto((a) => !a)}
                         >
-                            Guardar Partida
+                            Guardar/Cargar Partida
                         </button>
+                        <button className="pausa-btn" onClick={onAjustes}>Ajustes</button>
+                        <button className="pausa-btn" onClick={onSalir}>Salir de la partida</button>
                     </div>
                 </CajaMenu>
 
