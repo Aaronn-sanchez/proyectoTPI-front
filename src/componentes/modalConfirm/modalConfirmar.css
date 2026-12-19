@@ -1,0 +1,67 @@
+.modal-confirmar-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    /* encima de la pausa (1000), debajo de la pantalla de carga (2000) */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(6px);
+}
+
+.modal-confirmar-contenido {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: min(320px, 80vw);
+    text-align: center;
+}
+
+.modal-confirmar-titulo {
+    margin: 0;
+    color: #fff;
+    font-family: "Poetsen One", sans-serif;
+    font-size: 24px;
+}
+
+.modal-confirmar-mensaje {
+    margin: 0;
+    color: #fff;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.modal-confirmar-botones {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+}
+
+.modal-confirmar-btn {
+    flex: 1;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 5px;
+    background-color: #C4C7EA;
+    color: #fff;
+    font-family: "Potta One", system-ui;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.modal-confirmar-btn--peligro {
+    background-color: #D9363E;
+}
+
+.modal-confirmar-btn:hover {
+    filter: brightness(0.95);
+}
+
+.modal-confirmar-btn:focus-visible {
+    outline: 3px solid rgba(255, 255, 255, 0.8);
+    outline-offset: 2px;
+}
