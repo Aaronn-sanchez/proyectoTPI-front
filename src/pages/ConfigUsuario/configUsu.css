@@ -286,6 +286,39 @@
     font-family: 'Radio Canada', sans-serif;
 }
 
+/* Estado de la detección: verde pastel = sí, naranja claro = no */
+.estado-entrada {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.estado-etiqueta {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-family: 'Radio Canada', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: #2a2f4a;
+}
+
+.estado-si {
+    background-color: #b8e6c1;
+    /* verde pastel */
+}
+
+.estado-no {
+    background-color: #ffd3a8;
+    /* naranja claro */
+}
+
+@media screen and (max-width: 600px) {
+    .estado-etiqueta {
+        padding: 3px 8px;
+        font-size: 10px;
+    }
+}
+
 
 /* ---------- Tablets ---------- */
 @media (max-width: 850px) {

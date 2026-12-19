@@ -162,6 +162,7 @@ export default function ConfigUsuario() {
                                     >
                                         English
                                     </button>
+
                                     <section className="seccion-ajuste">
                                         <h2>Modo de entrada</h2>
 
@@ -183,13 +184,20 @@ export default function ConfigUsuario() {
                                         <p className="subtitulo-perfiles">{modoElegido?.descripcion}</p>
 
                                         {/* Informativo, para poder probar la detección */}
-                                        <p className="subtitulo-perfiles">
-                                            Pantalla táctil: {hayTactil ? 'detectada' : 'no detectada'} ·
-                                            Botones: {mostrarTactil ? 'sí' : 'no'} ·
-                                            Teclado: {tecladoActivo ? 'sí' : 'no'}
-                                        </p>
+                                        <div className="estado-entrada" aria-live="polite">
+                                            <span className={`estado-etiqueta ${hayTactil ? 'estado-si' : 'estado-no'}`}>
+                                                Pantalla táctil: {hayTactil ? 'detectada' : 'no detectada'}
+                                            </span>
+                                            <span className={`estado-etiqueta ${mostrarTactil ? 'estado-si' : 'estado-no'}`}>
+                                                Botones: {mostrarTactil ? 'sí' : 'no'}
+                                            </span>
+                                            <span className={`estado-etiqueta ${tecladoActivo ? 'estado-si' : 'estado-no'}`}>
+                                                Teclado: {tecladoActivo ? 'sí' : 'no'}
+                                            </span>
+                                        </div>
                                     </section>
                                 </div>
+
                             </section>
 
                             <section className="seccion-ajuste">
