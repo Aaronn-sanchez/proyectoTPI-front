@@ -1,5 +1,5 @@
 import CajaMenu from '../Caja';
-import './ModalConfirmar.css';
+import './modalConfirmar.css';
 
 export default function ModalConfirmar({
     titulo,
