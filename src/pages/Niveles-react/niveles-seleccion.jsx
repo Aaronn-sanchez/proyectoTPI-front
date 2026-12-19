@@ -151,7 +151,7 @@ export default function Niveles() {
                 className="niveles-boton niveles-boton--atras"
                 onClick={() => {
                     entrarPantallaCompleta();
-                    navigate(rutaJugar);
+                    navigate('/menu');
                 }}
             >
                 ← Atrás
