@@ -31,6 +31,8 @@ export default function Juego({ id }) {
     const juego = useRef(null);
     const inicioCarga = useRef(Date.now());
 
+    const [entrada] = useState(crearAccionesEntrada);
+    const { tecladoActivo } = useModoEntrada();
     const [pausado, setPausado] = useState(false);
     const [autorizado, setAutorizado] = useState(false);
     const [fin, setFin] = useState(null);
