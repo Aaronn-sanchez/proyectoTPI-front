@@ -154,7 +154,6 @@ export default function ConfigUsuario() {
                                         Español
                                     </button>
 
-
                                     <button
                                         type="button"
                                         className={`btn-idioma ${idioma === 1 ? 'btn-idioma--activo' : ''}`}
@@ -162,42 +161,41 @@ export default function ConfigUsuario() {
                                     >
                                         English
                                     </button>
+                                </div>
+                            </section>
 
-                                    <section className="seccion-ajuste">
-                                        <h2>Modo de entrada</h2>
+                            <section className="seccion-ajuste">
+                                <h2>Modo de entrada</h2>
 
-                                        <div className="contenedor-idiomas contenedor-modos" role="radiogroup" aria-label="Modo de entrada">
-                                            {LISTA_MODOS.map((m) => (
-                                                <button
-                                                    key={m.id}
-                                                    type="button"
-                                                    role="radio"
-                                                    aria-checked={modo === m.id}
-                                                    className={`btn-idioma ${modo === m.id ? 'btn-idioma--activo' : ''}`}
-                                                    onClick={() => setModo(m.id)}
-                                                >
-                                                    {m.nombre}
-                                                </button>
-                                            ))}
-                                        </div>
-
-                                        <p className="subtitulo-perfiles">{modoElegido?.descripcion}</p>
-
-                                        {/* Informativo, para poder probar la detección */}
-                                        <div className="estado-entrada" aria-live="polite">
-                                            <span className={`estado-etiqueta ${hayTactil ? 'estado-si' : 'estado-no'}`}>
-                                                Pantalla táctil: {hayTactil ? 'detectada' : 'no detectada'}
-                                            </span>
-                                            <span className={`estado-etiqueta ${mostrarTactil ? 'estado-si' : 'estado-no'}`}>
-                                                Botones: {mostrarTactil ? 'sí' : 'no'}
-                                            </span>
-                                            <span className={`estado-etiqueta ${tecladoActivo ? 'estado-si' : 'estado-no'}`}>
-                                                Teclado: {tecladoActivo ? 'sí' : 'no'}
-                                            </span>
-                                        </div>
-                                    </section>
+                                <div className="contenedor-idiomas contenedor-modos" role="radiogroup" aria-label="Modo de entrada">
+                                    {LISTA_MODOS.map((m) => (
+                                        <button
+                                            key={m.id}
+                                            type="button"
+                                            role="radio"
+                                            aria-checked={modo === m.id}
+                                            className={`btn-idioma ${modo === m.id ? 'btn-idioma--activo' : ''}`}
+                                            onClick={() => setModo(m.id)}
+                                        >
+                                            {m.nombre}
+                                        </button>
+                                    ))}
                                 </div>
 
+                                <p className="subtitulo-perfiles">{modoElegido?.descripcion}</p>
+
+                                {/* Informativo, para poder probar la detección */}
+                                <div className="estado-entrada" aria-live="polite">
+                                    <span className={`estado-etiqueta ${hayTactil ? 'estado-si' : 'estado-no'}`}>
+                                        Pantalla táctil: {hayTactil ? 'detectada' : 'no detectada'}
+                                    </span>
+                                    <span className={`estado-etiqueta ${mostrarTactil ? 'estado-si' : 'estado-no'}`}>
+                                        Botones: {mostrarTactil ? 'sí' : 'no'}
+                                    </span>
+                                    <span className={`estado-etiqueta ${tecladoActivo ? 'estado-si' : 'estado-no'}`}>
+                                        Teclado: {tecladoActivo ? 'sí' : 'no'}
+                                    </span>
+                                </div>
                             </section>
 
                             <section className="seccion-ajuste">
@@ -272,7 +270,7 @@ export default function ConfigUsuario() {
                     </Caja>
 
                 </div>
-            </div>
-        </Layout>
+            </div >
+        </Layout >
     );
 }
