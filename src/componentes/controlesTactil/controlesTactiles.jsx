@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import BotonTactil from './botonTactil.jsx';
+import BotonTactil from './BotonTactil.jsx';
 import './controlesTactiles.css';
 
 export default function ControlesTactiles({ entrada }) {

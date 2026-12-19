@@ -15,7 +15,7 @@ import { obtenerConfiguracion } from '../api/configuracion';
 import { entrarPantallaCompleta, salirPantallaCompleta } from '../game/utilidades/pantallaCompleta.js';
 import useModoEntrada from '../hooks/useModoEntrada';
 import { crearAccionesEntrada } from '../game/utilidades/accionesEntrada.js';
-import ControlesTactiles from '../componentes/controlesTactiles/ControlesTactiles';
+import ControlesTactiles from '../componentes/controlesTactil/controlesTactiles';
 import './juego.css';
 
 // La pantalla de carga se queda al menos este tiempo
