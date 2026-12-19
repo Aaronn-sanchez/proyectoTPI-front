@@ -48,7 +48,7 @@ export default function PanelGuardados({
     }, [idNivel]);
 
     function abrirNuevo() {
-        if (pendiente?.id_checkpoint === g.id_checkpoint) setPendiente(null);
+        setPendiente(null);
         setError('');
         setDescripcion('');
         setFormulario({ id: null });
@@ -173,7 +173,7 @@ export default function PanelGuardados({
                     </div>
                 )}
 
-                {!formulario && datos.disponibles > 0 && (
+                {!formulario && !pendiente && datos.disponibles > 0 && (
                     <button type="button" className="panel-nuevo" onClick={abrirNuevo}>
                         Nuevo guardado <span>+</span>
                     </button>
