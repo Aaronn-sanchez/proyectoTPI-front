@@ -154,6 +154,14 @@ export default function ConfigUsuario() {
                                         Español
                                     </button>
 
+
+                                    <button
+                                        type="button"
+                                        className={`btn-idioma ${idioma === 1 ? 'btn-idioma--activo' : ''}`}
+                                        onClick={() => elegirIdioma(1)}
+                                    >
+                                        English
+                                    </button>
                                     <section className="seccion-ajuste">
                                         <h2>Modo de entrada</h2>
 
@@ -181,14 +189,6 @@ export default function ConfigUsuario() {
                                             Teclado: {tecladoActivo ? 'sí' : 'no'}
                                         </p>
                                     </section>
-
-                                    <button
-                                        type="button"
-                                        className={`btn-idioma ${idioma === 1 ? 'btn-idioma--activo' : ''}`}
-                                        onClick={() => elegirIdioma(1)}
-                                    >
-                                        English
-                                    </button>
                                 </div>
                             </section>
 
