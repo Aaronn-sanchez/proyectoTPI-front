@@ -13,6 +13,8 @@ import NotificacionLogro from '../componentes/notificar/notificarLogro';
 import { puedeVerPanelQA, refrescarSesion } from "../game/utilidades/permisos.js";
 import { obtenerConfiguracion } from '../api/configuracion';
 import { entrarPantallaCompleta, salirPantallaCompleta } from '../game/utilidades/pantallaCompleta.js';
+import useModoEntrada from '../hooks/useModoEntrada';
+import { crearAccionesEntrada } from '../game/utilidades/accionesEntrada.js';
 import './juego.css';
 
 // La pantalla de carga se queda al menos este tiempo
@@ -60,6 +62,35 @@ export default function Juego({ id }) {
         return () => salirPantallaCompleta();
     }, []);
 
+    // El modo de entrada se escribe EN el objeto compartido (la escena lo lee en vivo)
+    useEffect(() => {
+        entrada.config.tecladoActivo = tecladoActivo;
+    }, [entrada, tecladoActivo]);
+
+    // Liberar todas las acciones ante cualquier interrupción
+    useEffect(() => {
+        const soltar = () => entrada.soltarTodo();
+        const alCambiarVisibilidad = () => {
+            if (document.hidden) soltar();
+        };
+
+        window.addEventListener('blur', soltar);
+        document.addEventListener('visibilitychange', alCambiarVisibilidad);
+        document.addEventListener('fullscreenchange', soltar);
+
+        return () => {
+            window.removeEventListener('blur', soltar);
+            document.removeEventListener('visibilitychange', alCambiarVisibilidad);
+            document.removeEventListener('fullscreenchange', soltar);
+            soltar(); // al salir del nivel
+        };
+    }, [entrada]);
+
+    // Pausa, panel QA o fin de nivel
+    useEffect(() => {
+        if (pausado || qaAbierto || fin) entrada.soltarTodo();
+    }, [entrada, pausado, qaAbierto, fin]);
+
     // Si el usuario sale de pantalla completa (Esc, F11...), se abre la pausa
     useEffect(() => {
         const alCambiar = () => {
@@ -93,6 +124,11 @@ export default function Juego({ id }) {
             cancelado = true;
         };
     }, [nivel, idNivel, setLocation]);
+
+    // efecto de prueba
+    useEffect(() => {
+        window.__entrada = entrada;
+    }, [entrada]);
 
     // Crear el juego de Phaser cuando la API da autorización
     useEffect(() => {
@@ -146,7 +182,7 @@ export default function Juego({ id }) {
 
             // Crear Phaser
             juego.current = new Phaser.Game(
-                crearConfig(contenedor.current, nivel, guardado, controles)
+                crearConfig(contenedor.current, nivel, guardado, controles, entrada)
             );
 
             const game = juego.current;

@@ -24,6 +24,7 @@ import { crearPuertas } from "../sistemas/puertas.js";
 import { crearFinNivel } from "../sistemas/finNivel.js";
 import { crearAgua, actualizarAguas } from "../sistemas/agua.js";
 import { crearNubes } from "../sistemas/nubes.js";
+import { crearAccionesEntrada, combinarTeclas } from "../utilidades/accionesEntrada.js";
 
 import { CONTROLES_POR_DEFECTO } from "../configs/controlesPorDefecto.js"
 
@@ -66,6 +67,7 @@ export default class EscenaBase extends Scene {
 
         // Controles personalizados recibidos desde React.
         this.controlesConfigurados = data?.controles ?? {};
+        this.entrada = data?.entrada ?? crearAccionesEntrada();
     }
 
     // ---------- Carga de assets ----------
@@ -432,12 +434,18 @@ export default class EscenaBase extends Scene {
         };
 
         // Creamos una tecla de Phaser por cada acción.
-        this.teclasPersonaje = Object.fromEntries(
+        const teclas = Object.fromEntries(
             Object.entries(controles).map(([accion, tecla]) => [
                 accion,
                 this.input.keyboard.addKey(tecla),
             ])
         );
+
+        // El carpincho mezcla teclado y botones táctiles. El benteveo queda solo con
+        // teclado hasta su etapa: usa JustDown(), que necesita la Key original.
+        this.teclasPersonaje = tipo === "carpincho"
+            ? combinarTeclas(teclas, this.entrada)
+            : teclas;
     }
 
     // ---------- Ajustes QA ----------
