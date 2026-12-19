@@ -153,6 +153,65 @@
     transform: translateX(0);
 }
 
+.panel-advertencia {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border: 2px solid #F89E38;
+    border-radius: 10px;
+    background: #FFF1D6;
+    color: #4A2E16;
+    font-size: 12px;
+}
+
+.panel-advertencia strong {
+    font-size: 13px;
+}
+
+.panel-advertencia p {
+    margin: 0;
+    line-height: 1.4;
+}
+
+.panel-advertencia-botones {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+}
+
+.panel-adv-btn {
+    padding: 6px 12px;
+    border: 2px solid #111;
+    border-radius: 8px;
+    background: #C4C7EA;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.panel-adv-btn--peligro {
+    background: #D9363E;
+    color: #fff;
+}
+
+.panel-adv-check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.panel-adv-check input {
+    width: 14px;
+    height: 14px;
+    accent-color: #D9363E;
+    cursor: pointer;
+}
+
 @media (prefers-reduced-motion: reduce) {
 
     .pausa-panel-wrap,
