@@ -112,6 +112,7 @@ export default function PanelGuardados({
         try {
             await borrarGuardado(g.id_checkpoint);
             if (formulario?.id === g.id_checkpoint) setFormulario(null);
+            if (pendiente?.id_checkpoint === g.id_checkpoint) setPendiente(null);
             await refrescar();
         } catch (e) {
             setError(e.response?.data?.error || 'No se pudo borrar');
