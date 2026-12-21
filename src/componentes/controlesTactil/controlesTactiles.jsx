@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import BotonTactil from './botonTactil';
+import { useSyncExternalStore } from 'react';
+import BotonTactil from './botonTactil.jsx';
 import './controlesTactiles.css';
 
 // Acción que hay bajo el dedo (o null)
