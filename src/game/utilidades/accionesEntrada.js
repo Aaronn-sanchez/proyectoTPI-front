@@ -50,6 +50,11 @@ export function crearAccionesEntrada() {
             oyentes.add(aviso);
             return () => oyentes.delete(aviso);
         },
+
+        // Suelta un dedo de TODAS las acciones (por si el contenedor perdió el rastro)
+        soltarPuntero(idPuntero) {
+            Object.values(punteros).forEach((s) => s.delete(idPuntero));
+        },
     };
 }
 

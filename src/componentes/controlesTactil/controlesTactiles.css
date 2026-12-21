@@ -60,6 +60,11 @@
     cursor: not-allowed;
 }
 
+/* El dedo se rastrea desde el contenedor: los botones no capturan el puntero */
+.controles-tactiles .boton-tactil {
+    pointer-events: auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .boton-tactil {
         transition: none;
