@@ -13,7 +13,6 @@ export default function ControlesTactiles({ entrada }) {
 
     // pointerId -> acción que ese dedo tiene apretada
     const dedos = useRef(new Map());
-    // Acciones con al menos un dedo (para el efecto visual)
     const [activas, setActivas] = useState({});
 
     function refrescarVisual() {
@@ -37,49 +36,42 @@ export default function ControlesTactiles({ entrada }) {
         refrescarVisual();
     }
 
+    function soltarDedo(id) {
+        if (!dedos.current.has(id)) return;
+        dedos.current.delete(id);
+        entrada.soltarPuntero(id);
+        refrescarVisual();
+    }
+
     function alPresionar(e) {
         const accion = accionEn(e.clientX, e.clientY);
         if (!accion) return;
 
         e.preventDefault();
-        e.stopPropagation(); // la zona de salto de la etapa 4 no debe contarlo doble
+        e.stopPropagation(); // la zona de salto (etapa 4) no debe contarlo doble
 
-        // Sin captura implícita: así el dedo puede pasar de un botón a otro
-        e.currentTarget.releasePointerCapture?.(e.pointerId);
+        // En táctil el navegador captura el puntero en el botón tocado:
+        // hay que liberarlo ahí (e.target), no en el contenedor
+        e.target.releasePointerCapture?.(e.pointerId);
         mover(e.pointerId, accion);
     }
 
-    function alMover(e) {
-        // Solo los dedos que empezaron en un botón
-        if (!dedos.current.has(e.pointerId)) return;
-        mover(e.pointerId, accionEn(e.clientX, e.clientY));
-    }
-
-    function alSoltar(e) {
-        dedos.current.delete(e.pointerId);
-        entrada.soltarPuntero?.(e.pointerId);
-        refrescarVisual();
-    }
-
-    // Si un dedo se levanta fuera del overlay, igual hay que soltarlo
+    // El seguimiento del dedo va en window: funciona aunque el dedo salga de los botones
     useEffect(() => {
-        const alTerminar = (e) => {
-            if (!dedos.current.has(e.pointerId)) return;
-            alSoltar(e);
-        };
-        const alMoverGlobal = (e) => {
+        const alMover = (e) => {
             if (!dedos.current.has(e.pointerId)) return;
             mover(e.pointerId, accionEn(e.clientX, e.clientY));
         };
+        const alTerminar = (e) => soltarDedo(e.pointerId);
 
+        window.addEventListener('pointermove', alMover);
         window.addEventListener('pointerup', alTerminar);
         window.addEventListener('pointercancel', alTerminar);
-        window.addEventListener('pointermove', alMoverGlobal);
 
         return () => {
+            window.removeEventListener('pointermove', alMover);
             window.removeEventListener('pointerup', alTerminar);
             window.removeEventListener('pointercancel', alTerminar);
-            window.removeEventListener('pointermove', alMoverGlobal);
             entrada.soltarTodo();
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -98,9 +90,6 @@ export default function ControlesTactiles({ entrada }) {
         <div
             className="controles-tactiles"
             onPointerDown={alPresionar}
-            onPointerMove={alMover}
-            onPointerUp={alSoltar}
-            onPointerCancel={alSoltar}
             onContextMenu={(e) => e.preventDefault()}
         >
             <div className="controles-tactiles__zona controles-tactiles__zona--izquierda">

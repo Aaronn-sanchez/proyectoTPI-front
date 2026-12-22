@@ -17,7 +17,6 @@ export default function PanelQA({ onCerrar, obtenerEscena }) {
         gravedad: puedeServicio(SERVICIO.GRAVEDAD),
         velocidad: puedeServicio(SERVICIO.VELOCIDAD),
         fantasma: puedeServicio(SERVICIO.PAREDES),
-        checkpoint: puedeServicio(SERVICIO.CHECKPOINT),
     };
     const aviso = (ok) => (ok ? undefined : 'No tenés permiso para esto');
 
