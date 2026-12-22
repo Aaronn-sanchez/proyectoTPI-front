@@ -150,7 +150,6 @@ export default function Niveles() {
                 type="button"
                 className="niveles-boton niveles-boton--atras"
                 onClick={() => {
-                    entrarPantallaCompleta();
                     navigate('/menu');
                 }}
             >
@@ -161,10 +160,14 @@ export default function Niveles() {
                 type="button"
                 className="niveles-boton niveles-boton--jugar"
                 disabled={!rutaJugar}
-                onClick={() => navigate(rutaJugar)}
+                onClick={() => {
+                    entrarPantallaCompleta();
+                    navigate(rutaJugar)
+                }
+                }
             >
                 Jugar →
             </button>
-        </main>
+        </main >
     );
 }

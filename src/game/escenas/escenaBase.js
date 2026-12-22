@@ -158,7 +158,6 @@ export default class EscenaBase extends Scene {
             this.input.keyboard.resetKeys();
             this.input.keyboard.enableGlobalCapture();
         });
-        this.events.once("shutdown", () => this.entrada.setEnAgua(false));
 
         this.events.once("shutdown", () => {
             this.entrada.setEnAgua(false);

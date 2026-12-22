@@ -88,8 +88,6 @@ export default function PanelQA({ onCerrar, obtenerEscena }) {
                         Restablecer
                     </button>
 
-                    <section className={`qa-checkpoints ${puede.checkpoint ? '' : 'qa-bloqueado'}`} title={aviso(puede.checkpoint)}>
-                    </section>
                 </div>
             </Caja>
         </div>
