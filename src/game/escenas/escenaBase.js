@@ -160,6 +160,11 @@ export default class EscenaBase extends Scene {
         });
         this.events.once("shutdown", () => this.entrada.setEnAgua(false));
 
+        this.events.once("shutdown", () => {
+            this.entrada.setEnAgua(false);
+            this.entrada.setFantasma(false);
+        });
+
         this.iniciarLimiteCamara();
         this.alCrear();
 
@@ -500,6 +505,8 @@ export default class EscenaBase extends Scene {
 
         if (activar === activo) return;
 
+        this.entrada.setFantasma(activar);
+
         if (activar) {
             this.estadoFantasma = {
                 mascaras: p.body.parts.map(
@@ -542,12 +549,16 @@ export default class EscenaBase extends Scene {
         const p = this.personaje;
         const t = this.teclasFantasma;
 
-        const dx = (t.derecha.isDown ? 1 : 0) -
-            (t.izquierda.isDown ? 1 : 0);
+        const e = this.entrada;
+        const teclado = e.config.tecladoActivo;
 
-        const dy = (t.abajo.isDown ? 1 : 0) -
-            (t.arriba.isDown ? 1 : 0);
+        const izq = (teclado && t.izquierda.isDown) || e.estaPresionada('izquierda');
+        const der = (teclado && t.derecha.isDown) || e.estaPresionada('derecha');
+        const arriba = (teclado && t.arriba.isDown) || e.estaPresionada('saltar');
+        const abajo = (teclado && t.abajo.isDown) || e.estaPresionada('bucear');
 
+        const dx = (der ? 1 : 0) - (izq ? 1 : 0);
+        const dy = (abajo ? 1 : 0) - (arriba ? 1 : 0);
         const largo = Math.hypot(dx, dy) || 1;
 
         const velocidad = VELOCIDAD_FANTASMA *

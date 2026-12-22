@@ -65,6 +65,35 @@
     pointer-events: auto;
 }
 
+/* Cruceta del modo fantasma: arriba / izquierda-derecha / abajo */
+.cruceta {
+    display: grid;
+    grid-template-columns: repeat(3, 76px);
+    grid-template-rows: repeat(3, 76px);
+    grid-template-areas:
+        ".         arriba    ."
+        "izquierda .         derecha"
+        ".         abajo     .";
+    gap: 6px;
+    pointer-events: none;
+}
+
+.cruceta__arriba {
+    grid-area: arriba;
+}
+
+.cruceta__izquierda {
+    grid-area: izquierda;
+}
+
+.cruceta__derecha {
+    grid-area: derecha;
+}
+
+.cruceta__abajo {
+    grid-area: abajo;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .boton-tactil {
         transition: none;

@@ -9,7 +9,7 @@ export function crearAccionesEntrada() {
     );
     const oyentes = new Set();
     let enAgua = false;
-
+    let fantasma = false;
     return {
         // Se modifica en el lugar (nunca se reemplaza el objeto)
         config: { tecladoActivo: true },
@@ -45,6 +45,20 @@ export function crearAccionesEntrada() {
             oyentes.forEach((aviso) => aviso());
         },
 
+        // ---- Modo fantasma (lo escribe la escena, lo lee React) ----
+        getFantasma() {
+            return fantasma;
+        },
+
+        setFantasma(valor) {
+            if (valor === fantasma) return;
+            fantasma = valor;
+
+            // Al cambiar de controles, no puede quedar nada apretado
+            Object.values(punteros).forEach((s) => s.clear());
+
+            oyentes.forEach((aviso) => aviso());
+        },
         // Para useSyncExternalStore
         suscribir(aviso) {
             oyentes.add(aviso);

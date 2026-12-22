@@ -11,6 +11,8 @@ function accionEn(x, y) {
 export default function ControlesTactiles({ entrada }) {
     const enAgua = useSyncExternalStore(entrada.suscribir, entrada.getEnAgua);
 
+    const fantasma = useSyncExternalStore(entrada.suscribir, entrada.getFantasma);
+
     // pointerId -> acción que ese dedo tiene apretada
     const dedos = useRef(new Map());
     const [activas, setActivas] = useState({});
@@ -77,6 +79,12 @@ export default function ControlesTactiles({ entrada }) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [entrada]);
 
+    // Al cambiar de modo fantasma los botones son otros: se limpia todo
+    useEffect(() => {
+        dedos.current.clear();
+        refrescarVisual();
+    }, [fantasma]);
+
     // Si Bucear se apaga con un dedo encima, se limpia
     useEffect(() => {
         if (enAgua) return;
@@ -92,21 +100,34 @@ export default function ControlesTactiles({ entrada }) {
             onPointerDown={alPresionar}
             onContextMenu={(e) => e.preventDefault()}
         >
-            <div className="controles-tactiles__zona controles-tactiles__zona--izquierda">
-                <BotonTactil accion="izquierda" etiqueta="◀" activo={activas.izquierda} />
-                <BotonTactil accion="derecha" etiqueta="▶" activo={activas.derecha} />
-            </div>
+            {fantasma ? (
+                <div className="controles-tactiles__zona controles-tactiles__zona--izquierda">
+                    <div className="cruceta">
+                        <BotonTactil accion="saltar" etiqueta="▲" className="cruceta__arriba" activo={activas.saltar} />
+                        <BotonTactil accion="izquierda" etiqueta="◀" className="cruceta__izquierda" activo={activas.izquierda} />
+                        <BotonTactil accion="derecha" etiqueta="▶" className="cruceta__derecha" activo={activas.derecha} />
+                        <BotonTactil accion="bucear" etiqueta="▼" className="cruceta__abajo" activo={activas.bucear} />
+                    </div>
+                </div>
+            ) : (
+                <>
+                    <div className="controles-tactiles__zona controles-tactiles__zona--izquierda">
+                        <BotonTactil accion="izquierda" etiqueta="◀" activo={activas.izquierda} />
+                        <BotonTactil accion="derecha" etiqueta="▶" activo={activas.derecha} />
+                    </div>
 
-            <div className="controles-tactiles__zona controles-tactiles__zona--derecha">
-                <BotonTactil accion="saltar" etiqueta="Salto" className="boton-tactil--redondo" activo={activas.saltar} />
-                <BotonTactil
-                    accion="bucear"
-                    etiqueta="Bucear"
-                    className="boton-tactil--redondo"
-                    disabled={!enAgua}
-                    activo={activas.bucear}
-                />
-            </div>
+                    <div className="controles-tactiles__zona controles-tactiles__zona--derecha">
+                        <BotonTactil accion="saltar" etiqueta="Salto" className="boton-tactil--redondo" activo={activas.saltar} />
+                        <BotonTactil
+                            accion="bucear"
+                            etiqueta="Bucear"
+                            className="boton-tactil--redondo"
+                            disabled={!enAgua}
+                            activo={activas.bucear}
+                        />
+                    </div>
+                </>
+            )}
         </div>
     );
 }
