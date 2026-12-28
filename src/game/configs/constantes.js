@@ -64,3 +64,5 @@ export const ALTO_VISIBLE_MINIMO = 600;    // alto del mundo que se ve como mín
 export const ZOOM_MINIMO = 0.4;            // tope de alejamiento
 export const MARGEN_SOBRE_PERSONAJE = 250; // aire que queda arriba del personaje
 export const VELOCIDAD_ZOOM = 4;           // más alto = el zoom reacciona más rápido
+export const SUELO_VISIBLE = 100;   // px de suelo que se ven bajo la superficie
+export const VELOCIDAD_SUELO = 4;   // suavizado cuando cambia la altura del suelo
