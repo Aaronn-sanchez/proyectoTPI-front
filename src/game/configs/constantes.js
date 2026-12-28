@@ -58,4 +58,8 @@ export const SONIDOS_CONTACTO = {
 };
 export const GRAVEDAD_BASE = 1.2;
 export const VALOR_QA_NORMAL = 50;
-export const VELOCIDAD_FANTASMA = 8;  
+export const VELOCIDAD_FANTASMA = 8;
+
+// Alto mínimo del mundo (px) que tiene que verse en pantalla.
+// Más grande = cámara más lejos.
+export const ALTO_VISIBLE_MINIMO = 600;

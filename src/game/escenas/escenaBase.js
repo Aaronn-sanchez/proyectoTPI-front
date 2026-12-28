@@ -10,6 +10,7 @@ import {
     GRAVEDAD_BASE,
     VALOR_QA_NORMAL,
     VELOCIDAD_FANTASMA,
+    ALTO_VISIBLE_MINIMO,
 } from "../configs/constantes.js";
 import { crearLimitesSalas } from "../sistemas/limitesSalas.js";
 import { buscarCapa } from "../sistemas/utilidadesLDtk.js";
@@ -421,6 +422,8 @@ export default class EscenaBase extends Scene {
             limites.alto
         );
 
+        this.ajustarZoom(limites);
+
         cam.startFollow(this.personaje, true, 0.08, 0.08);
         cam.setFollowOffset(0, 150);
         cam.centerOn(this.personaje.x, this.personaje.y - 150);
@@ -454,6 +457,29 @@ export default class EscenaBase extends Scene {
         this.teclasPersonaje = tipo === "carpincho"
             ? combinarTeclas(teclas, this.entrada)
             : teclas;
+    }
+
+    // Aleja la cámara en pantallas bajas. En PC (alto >= 600) el zoom queda en 1.
+    ajustarZoom(limites) {
+        const cam = this.cameras.main;
+
+        // El segundo valor evita alejar tanto que se vea fuera del mundo
+        const zoom = Math.max(
+            Math.min(1, cam.height / ALTO_VISIBLE_MINIMO),
+            cam.height / limites.alto,
+            cam.width / limites.ancho
+        );
+
+        cam.setZoom(zoom);
+
+        // El cielo no sigue a la cámara, pero el zoom lo achica:
+        // se compensa para que siga cubriendo la parte de arriba
+        this.fondoCielo
+            ?.setScale(1 / zoom)
+            .setPosition(
+                (cam.width * (1 - 1 / zoom)) / 2,
+                (cam.height * (1 - 1 / zoom)) / 2
+            );
     }
 
     // ---------- Ajustes QA ----------
