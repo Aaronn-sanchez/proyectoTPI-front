@@ -7,16 +7,6 @@
     --ajustes-alto: 100dvh;
 }
 
-/* Cuando el dispositivo está físicamente en vertical,
-   intercambiamos las dimensiones para adaptarlas
-   a la pantalla que se muestra girada. */
-@media screen and (max-width: 1024px) and (orientation: portrait) {
-    :root {
-        --ajustes-ancho: 100dvh;
-        --ajustes-alto: 100vw;
-    }
-}
-
 /* ---------- Caja principal ---------- */
 
 .caja-menu-base.caja-ajustes {

@@ -441,17 +441,6 @@
     }
 }
 
-
-@media screen and (max-width: 1024px) and (orientation: portrait) {
-    .lista-usuarios-caja {
-        width: min(1100px, calc(100dvh - 40px));
-    }
-
-    .contenedor-principal {
-        max-height: calc(100vw - 150px);
-    }
-}
-
 /* ---------- POCA ALTURA EN MODO HORIZONTAL ---------- */
 
 @media screen and (max-height: 450px) and (orientation: landscape) {

@@ -16,6 +16,7 @@ import { entrarPantallaCompleta, salirPantallaCompleta } from '../game/utilidade
 import useModoEntrada from '../hooks/useModoEntrada';
 import { crearAccionesEntrada } from '../game/utilidades/accionesEntrada.js';
 import ControlesTactiles from '../componentes/controlesTactil/ControlesTactiles.jsx';
+import useVertical from '../componentes/avisoRotar/useVertical';
 import './juego.css';
 
 // La pantalla de carga se queda al menos este tiempo
@@ -46,6 +47,12 @@ export default function Juego({ id }) {
     const [guardadoSeleccionado, setGuardadoSeleccionado] = useState(null);
     const [reinicio, setReinicio] = useState(0);
     const [muertes, setMuertes] = useState(0);
+    const vertical = useVertical();
+
+    // En vertical el juego queda en pausa (también si terminó de cargar así)
+    useEffect(() => {
+        if (vertical && listo && !fin) setPausado(true);
+    }, [vertical, listo, fin]);
 
     function finalizarNotificacion() {
         setNotificacionLogro(null);
@@ -354,19 +361,8 @@ export default function Juego({ id }) {
     if (!nivel) return null;
 
     return (
-        <div
-            style={{
-                width: '100vw',
-                height: '100vh',
-                backgroundColor: '#1a1a1a',
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                overflow: 'hidden',
-                position: 'relative'
-            }}
-        >
-            <div ref={contenedor} />
+        <div className="juego-pantalla">
+            <div ref={contenedor} className="juego-contenedor" />
 
             {notificacionLogro && (
                 <NotificacionLogro

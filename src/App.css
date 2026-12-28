@@ -8,3 +8,15 @@
     padding: 0;
     box-sizing: border-box;
 }
+
+/* Separa los botones de las esquinas del notch */
+#menu-link,
+.perfil-mini,
+.niveles-container .niveles-boton--atras {
+    margin-left: env(safe-area-inset-left, 0px);
+}
+
+.hud-superior,
+.niveles-container .niveles-boton--jugar {
+    margin-right: env(safe-area-inset-right, 0px);
+}

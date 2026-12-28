@@ -12,6 +12,7 @@ import ListaUsers from './pages/Lista-de-usuarios/list_users.jsx';
 import PantallaCarga from './pages/pantallaCarga/pantallaCarga.jsx';
 import { refrescarSesion } from "./game/utilidades/permisos.js";
 import PanelQA from './componentes/panel-qa/PanelQA.jsx';
+import AvisoRotar from './componentes/avisoRotar/AvisoRotar.jsx';
 const RUTAS_PUBLICAS = ['/', '/registro'];
 
 export default function App() {
@@ -41,22 +42,25 @@ export default function App() {
   if (token && esPublica) return <Redirect to="/menu" />;
 
   return (
-    <Switch>
-      <Route path="/" component={Login} />
-      <Route path="/login" component={Login} />
-      <Route path="/registro" component={Registro} />
-      <Route path="/menu" component={Menu} />
-      <Route path="/niveles" component={Niveles} />
-      <Route path="/jugar/:id">
-        {(params) => <Juego key={params.id} id={params.id} />}
-      </Route>
-      <Route path="/ajustes" component={ConfiguracionesUs} />
-      <Route path="/misLogros" component={Logros} />
-      <Route path="/listaUsuarios" component={ListaUsers} />
-      <Route path="/cargando" component={PantallaCarga} />
-      <Route path="/panel" component={PanelQA} />
+    <>
+      <AvisoRotar />
+      <Switch>
+        <Route path="/" component={Login} />
+        <Route path="/login" component={Login} />
+        <Route path="/registro" component={Registro} />
+        <Route path="/menu" component={Menu} />
+        <Route path="/niveles" component={Niveles} />
+        <Route path="/jugar/:id">
+          {(params) => <Juego key={params.id} id={params.id} />}
+        </Route>
+        <Route path="/ajustes" component={ConfiguracionesUs} />
+        <Route path="/misLogros" component={Logros} />
+        <Route path="/listaUsuarios" component={ListaUsers} />
+        <Route path="/cargando" component={PantallaCarga} />
+        <Route path="/panel" component={PanelQA} />
 
-      <Route>Página no encontrada</Route>
-    </Switch>
+        <Route>Página no encontrada</Route>
+      </Switch>
+    </>
   );
 }
