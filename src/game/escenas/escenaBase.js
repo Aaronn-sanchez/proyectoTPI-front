@@ -14,6 +14,9 @@ import {
     ZOOM_MINIMO,
     MARGEN_SOBRE_PERSONAJE,
     VELOCIDAD_ZOOM,
+    CUERPOS_INTGRID,
+    SUELO_VISIBLE,
+    VELOCIDAD_SUELO,
 } from "../configs/constantes.js";
 import { crearLimitesSalas } from "../sistemas/limitesSalas.js";
 import { buscarCapa } from "../sistemas/utilidadesLDtk.js";
@@ -464,6 +467,7 @@ export default class EscenaBase extends Scene {
     }
 
     ajustarZoom(limites) {
+        this.sueloReferencia = null;
         const cam = this.cameras.main;
 
         this.pantallaBaja = cam.height < ALTO_VISIBLE_MINIMO;
@@ -490,15 +494,56 @@ export default class EscenaBase extends Scene {
             );
     }
 
+    // Superficie del suelo base en esa X: el tramo sólido más bajo de la columna.
+    // Las plataformas elevadas no cuentan. Devuelve null si no hay suelo.
+    alturaSuelo(x) {
+        const sala = this.datosLDtk.levels.find(
+            (s) => x >= s.worldX && x < s.worldX + s.pxWid
+        );
+        const capa = sala && buscarCapa(sala, CAPAS.COLISIONES);
+        if (!capa) return null;
+
+        const { __cWid: columnas, __gridSize: tam, intGridCsv: csv } = capa;
+        const columna = Math.floor((x - sala.worldX) / tam);
+        const solido = (fila) => Boolean(CUERPOS_INTGRID[csv[fila * columnas + columna]]);
+
+        let fila = Math.ceil(csv.length / columnas) - 1;
+        while (fila >= 0 && !solido(fila)) fila--;
+        if (fila < 0) return null;
+        while (fila > 0 && solido(fila - 1)) fila--;
+
+        return sala.worldY + fila * tam;
+    }
+
     // En pantallas bajas: la cámara apoya en el fondo de la sala y se aleja al subir
     seguirSuelo(delta) {
         if (!this.pantallaBaja) return;
 
         const cam = this.cameras.main;
         const lim = this.limitesMundo;
-        const fondo = this.limiteCamaraPorSala
+        const fondoSala = this.limiteCamaraPorSala
             ? this.limiteInferior
             : lim.y + lim.alto;
+
+        // En un pozo sin suelo se mantiene la última altura conocida
+        const suelo = this.alturaSuelo(this.personaje.x)
+            ?? this.sueloReferencia
+            ?? fondoSala;
+
+        this.sueloReferencia = this.sueloReferencia === null
+            ? suelo
+            : Phaser.Math.Linear(
+                this.sueloReferencia,
+                suelo,
+                Math.min(1, (delta / 1000) * VELOCIDAD_SUELO)
+            );
+
+        // Si el personaje baja del suelo base (agua, pozo), la cámara lo acompaña
+        const fondo = Math.min(
+            fondoSala,
+            Math.max(this.sueloReferencia, this.personaje.y) + SUELO_VISIBLE
+        );
+
         const arriba = this.personaje.y - MARGEN_SOBRE_PERSONAJE;
 
         const zoomMinimo = Math.max(
