@@ -60,6 +60,7 @@ export const GRAVEDAD_BASE = 1.2;
 export const VALOR_QA_NORMAL = 50;
 export const VELOCIDAD_FANTASMA = 8;
 
-// Alto mínimo del mundo (px) que tiene que verse en pantalla.
-// Más grande = cámara más lejos.
-export const ALTO_VISIBLE_MINIMO = 600;
+export const ALTO_VISIBLE_MINIMO = 600;    // alto del mundo que se ve como mínimo
+export const ZOOM_MINIMO = 0.4;            // tope de alejamiento
+export const MARGEN_SOBRE_PERSONAJE = 250; // aire que queda arriba del personaje
+export const VELOCIDAD_ZOOM = 4;           // más alto = el zoom reacciona más rápido
