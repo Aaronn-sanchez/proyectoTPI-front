@@ -42,45 +42,8 @@
     z-index: 2;
     pointer-events: none;
 }
-
-
-@media screen and (max-width: 1024px) and (orientation: portrait) {
-
-    .menu-container {
-        top: 0;
-        left: 100vw;
-
-        width: 100vh;
-        width: 100dvh;
-
-        height: 100vw;
-
-        transform: rotate(90deg);
-        transform-origin: top left;
-    }
-
-}
-
-
-@media screen and (max-width: 1024px) and (orientation: landscape) {
-
-    .menu-container {
-        top: 0;
-        left: 0;
-
-        width: 100vw;
-        height: 100vh;
-        height: 100dvh;
-
-        transform: none;
-    }
-
-}
-
 /* Dos contenedores uno al lado del otro.
-   flex-wrap los apila solo cuando no entran: así funciona también con la
-   pantalla girada por CSS en celulares (donde el ancho real no coincide con
-   el de la ventana), sin depender de media queries. */
+   flex-wrap los apila solo cuando no entran. */
 
 .ajustes-pagina {
     display: flex;

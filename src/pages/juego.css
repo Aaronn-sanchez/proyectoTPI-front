@@ -65,32 +65,3 @@
     color: white;
     font-family: 'Radio Canada', sans-serif;
 }
-
-/* =================================
-   CELULAR
-   ================================= */
-
-@media screen and (max-width: 1024px) and (orientation: portrait) {
-    .juego-pantalla {
-        top: 0;
-        left: 100vw;
-
-        width: 100dvh;
-        height: 100vw;
-
-        transform: rotate(90deg);
-        transform-origin: top left;
-    }
-}
-
-@media screen and (max-width: 1024px) and (orientation: landscape) {
-    .juego-pantalla {
-        top: 0;
-        left: 0;
-
-        width: 100vw;
-        height: 100dvh;
-
-        transform: none;
-    }
-}
