@@ -11,6 +11,9 @@ import {
     VALOR_QA_NORMAL,
     VELOCIDAD_FANTASMA,
     ALTO_VISIBLE_MINIMO,
+    ZOOM_MINIMO,
+    MARGEN_SOBRE_PERSONAJE,
+    VELOCIDAD_ZOOM,
 } from "../configs/constantes.js";
 import { crearLimitesSalas } from "../sistemas/limitesSalas.js";
 import { buscarCapa } from "../sistemas/utilidadesLDtk.js";
@@ -182,6 +185,7 @@ export default class EscenaBase extends Scene {
         this.entrada.setEnAgua((this.personaje.sumersion ?? 0) >= UMBRAL_BOTON_BUCEAR);
 
         if (this.limiteCamaraPorSala) this.suavizarLimiteCamara(delta);
+        this.seguirSuelo(delta);
     }
 
     cargarAssetsExtra() { }
@@ -459,27 +463,68 @@ export default class EscenaBase extends Scene {
             : teclas;
     }
 
-    // Aleja la cámara en pantallas bajas. En PC (alto >= 600) el zoom queda en 1.
     ajustarZoom(limites) {
         const cam = this.cameras.main;
 
-        // El segundo valor evita alejar tanto que se vea fuera del mundo
-        const zoom = Math.max(
+        this.pantallaBaja = cam.height < ALTO_VISIBLE_MINIMO;
+        this.zoomBase = Math.max(
             Math.min(1, cam.height / ALTO_VISIBLE_MINIMO),
             cam.height / limites.alto,
             cam.width / limites.ancho
         );
 
-        cam.setZoom(zoom);
+        cam.setZoom(this.zoomBase);
+        this.ajustarCielo();
+    }
 
-        // El cielo no sigue a la cámara, pero el zoom lo achica:
-        // se compensa para que siga cubriendo la parte de arriba
+    // Compensa el zoom para que el cielo siga cubriendo la pantalla
+    ajustarCielo() {
+        const cam = this.cameras.main;
+        const escala = 1 / cam.zoom;
+
         this.fondoCielo
-            ?.setScale(1 / zoom)
+            ?.setScale(escala)
             .setPosition(
-                (cam.width * (1 - 1 / zoom)) / 2,
-                (cam.height * (1 - 1 / zoom)) / 2
+                (cam.width * (1 - escala)) / 2,
+                (cam.height * (1 - escala)) / 2
             );
+    }
+
+    // En pantallas bajas: la cámara apoya en el fondo de la sala y se aleja al subir
+    seguirSuelo(delta) {
+        if (!this.pantallaBaja) return;
+
+        const cam = this.cameras.main;
+        const lim = this.limitesMundo;
+        const fondo = this.limiteCamaraPorSala
+            ? this.limiteInferior
+            : lim.y + lim.alto;
+        const arriba = this.personaje.y - MARGEN_SOBRE_PERSONAJE;
+
+        const zoomMinimo = Math.max(
+            ZOOM_MINIMO,
+            cam.height / (fondo - lim.y),
+            cam.width / lim.ancho
+        );
+
+        const objetivo = Phaser.Math.Clamp(
+            cam.height / Math.max(1, fondo - arriba),
+            Math.min(zoomMinimo, this.zoomBase),
+            this.zoomBase
+        );
+
+        cam.setZoom(Phaser.Math.Linear(
+            cam.zoom,
+            objetivo,
+            Math.min(1, (delta / 1000) * VELOCIDAD_ZOOM)
+        ));
+
+        // Si se llega al tope de alejamiento, tiene prioridad ver al personaje
+        const vista = cam.height / cam.zoom;
+        const centro = Math.min(fondo - vista / 2, arriba + vista / 2);
+        cam.followOffset.y = this.personaje.y - centro;
+
+        this.ajustarCielo();
     }
 
     // ---------- Ajustes QA ----------

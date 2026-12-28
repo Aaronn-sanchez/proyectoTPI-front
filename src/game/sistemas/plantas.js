@@ -23,7 +23,7 @@ export function crearPlantas(escena, nivel) {
             const planta = escena.matter.add.image(posicion.x, posicion.y, "flor_espinas", frame);
 
             planta.setDisplaySize(ancho, alto);
-            planta.setDepth(PROFUNDIDAD.CARPINCHO);
+            planta.setDepth(PROFUNDIDAD.HIERBAS + 1);
 
             planta.setRectangle(ancho, alto, {
                 isSensor: campos.es_sensor,
