@@ -23,7 +23,7 @@ export function crearBotones(escena, nivel) {
             const boton = escena.matter.add.image(posicion.x, posicion.y, "boton", frameNormal);
 
             boton.setDisplaySize(ancho, alto);
-            boton.setDepth(PROFUNDIDAD.PIEDRA);
+            boton.setDepth(PROFUNDIDAD.HIERBAS + 1);
 
             boton.setRectangle(ancho, alto, {
                 isSensor: true,
