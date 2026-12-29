@@ -66,3 +66,6 @@ export const MARGEN_SOBRE_PERSONAJE = 250; // aire que queda arriba del personaj
 export const VELOCIDAD_ZOOM = 4;           // más alto = el zoom reacciona más rápido
 export const SUELO_VISIBLE = 100;   // px de suelo que se ven bajo la superficie
 export const VELOCIDAD_SUELO = 4;   // suavizado cuando cambia la altura del suelo
+export const RADIO_BOTON = 500;       // distancia horizontal a la que la cámara empieza a bajar
+export const RAMPA_BOTON = 200;       // tramo en el que baja de a poco
+export const MARGEN_BAJO_BOTON = 60;  // aire debajo del botón

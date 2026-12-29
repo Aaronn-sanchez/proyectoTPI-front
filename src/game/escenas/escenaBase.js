@@ -16,6 +16,9 @@ import {
     VELOCIDAD_ZOOM,
     SUELO_VISIBLE,
     VELOCIDAD_SUELO,
+    RADIO_BOTON,
+    RAMPA_BOTON,
+    MARGEN_BAJO_BOTON,
 } from "../configs/constantes.js";
 import { crearLimitesSalas } from "../sistemas/limitesSalas.js";
 import { buscarCapa } from "../sistemas/utilidadesLDtk.js";
@@ -525,7 +528,21 @@ export default class EscenaBase extends Scene {
         const base = this.sueloReferencia ?? (sensor ? p.y : fondoSala);
 
         // Si baja del terreno (agua, pozo), la cámara lo acompaña
-        const fondo = Math.min(fondoSala, Math.max(base, p.y) + SUELO_VISIBLE);
+        let fondo = Math.min(fondoSala, Math.max(base, p.y) + SUELO_VISIBLE);
+
+        // Cerca de un botón, la cámara baja hasta que se vea
+        this.botones.forEach((boton) => {
+            const distancia = Math.abs(p.x - boton.position.x);
+            const peso = Phaser.Math.Clamp((RADIO_BOTON - distancia) / RAMPA_BOTON, 0, 1);
+            if (peso === 0) return;
+
+            const conBoton = Math.max(
+                fondo,
+                Math.min(fondoSala, boton.bounds.max.y + MARGEN_BAJO_BOTON)
+            );
+            fondo = Phaser.Math.Linear(fondo, conBoton, peso);
+        });
+
         const arriba = p.y - MARGEN_SOBRE_PERSONAJE;
 
         const zoomMinimo = Math.max(
