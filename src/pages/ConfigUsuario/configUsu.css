@@ -1,39 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Radio+Canada:wght@300;400;500;600;700&display=swap');
 
-/* ---------- Dimensiones de la pantalla ---------- */
-
-:root {
-    --ajustes-ancho: 100vw;
-    --ajustes-alto: 100dvh;
-}
-
-/* ---------- Caja principal ---------- */
-
-.caja-menu-base.caja-ajustes {
-    width: min(430px, calc(var(--ajustes-ancho) - 30px));
-    max-width: calc(var(--ajustes-ancho) - 30px);
-    max-height: calc(var(--ajustes-alto) - 30px);
-    padding: 30px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    box-sizing: border-box;
-}
-
-/* Barra de desplazamiento */
-.caja-ajustes::-webkit-scrollbar {
-    width: 7px;
-}
-
-.caja-ajustes::-webkit-scrollbar-thumb {
-    background-color: #b8bde8;
-    border-radius: 10px;
-}
-
-.caja-ajustes {
-    scrollbar-width: thin;
-    scrollbar-color: #b8bde8 transparent;
-}
-
 /* ---------- Contenedor general ---------- */
 
 .contenedor-ajustes {
@@ -218,25 +184,6 @@
     overflow-wrap: anywhere;
 }
 
-.ajustes-columnas {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 430px));
-    justify-content: center;
-    align-items: start;
-    gap: 24px;
-    width: 100%;
-    margin: 0 auto;
-}
-
-.ajustes-pagina {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    min-height: 100%;
-    box-sizing: border-box;
-}
-
 /* Cuatro modos en 2 x 2 */
 .contenedor-modos {
     display: grid;
@@ -310,18 +257,7 @@
 }
 
 
-/* ---------- Tablets ---------- */
-@media (max-width: 850px) {
-    .ajustes-columnas {
-        grid-template-columns: minmax(0, 430px);
-    }
-}
-
 @media screen and (max-width: 1024px) {
-    .caja-menu-base.caja-ajustes {
-        padding: 26px;
-    }
-
     .contenedor-ajustes {
         gap: 10px;
     }
@@ -344,14 +280,6 @@
 /* ---------- Celulares ---------- */
 
 @media screen and (max-width: 600px) {
-    .caja-menu-base.caja-ajustes {
-        width: min(430px, calc(var(--ajustes-ancho) - 24px));
-        max-width: calc(var(--ajustes-ancho) - 24px);
-        max-height: calc(var(--ajustes-alto) - 24px);
-        padding: 20px;
-        border-radius: 18px;
-    }
-
     .contenedor-ajustes {
         gap: 9px;
     }
@@ -420,10 +348,6 @@
 /* ---------- Dispositivos con poca altura ---------- */
 
 @media screen and (max-height: 450px) {
-    .caja-menu-base.caja-ajustes {
-        padding: 14px 20px;
-    }
-
     .contenedor-ajustes {
         gap: 7px;
     }
@@ -460,4 +384,85 @@
         padding: 6px 9px;
         font-size: 11px;
     }
+}
+
+.caja-menu-base.ajustes-panel {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 20px;
+    width: min(860px, calc(100vw - 30px));
+    height: min(540px, calc(100dvh - 30px));
+    padding: 34px;
+}
+
+.ajustes-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 16px;
+    border-right: 2px solid rgba(255, 255, 255, 0.5);
+}
+
+.ajustes-menu h1 {
+    color: #fff;
+    font-family: 'Poetsen One', sans-serif;
+    font-weight: 400;
+    text-align: center;
+}
+
+.ajustes-menu nav {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ajustes-menu__item {
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 8px;
+    background: #b3b9ea;
+    color: #fff;
+    font-family: 'Potta One', sans-serif;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.ajustes-menu__item[aria-current="page"] {
+    background: #8584d0;
+    box-shadow: 0 0 0 2px #fff;
+}
+
+.ajustes-menu__item:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+}
+
+.ajustes-contenido {
+    min-height: 0;
+    overflow-y: auto;
+    padding: 4px;
+    scrollbar-width: thin;
+}
+
+.ajustes-grilla {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    align-items: start;
+    gap: 24px;
+}
+
+@media screen and (max-height: 450px) {
+    .caja-menu-base.ajustes-panel {
+        grid-template-columns: 130px minmax(0, 1fr);
+        gap: 12px;
+        padding: 24px;
+    }
+
+    .ajustes-menu { gap: 6px; padding-right: 10px; }
+    .ajustes-menu h1 { font-size: 19px; }
+    .ajustes-menu__item { padding: 6px 10px; font-size: 13px; }
 }
