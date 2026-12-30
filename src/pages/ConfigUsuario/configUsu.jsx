@@ -172,7 +172,7 @@ export default function ConfigUsuario() {
                                         <button
                                             key={m.id}
                                             type="button"
-                                            role="radio"
+                                            role="radio" a
                                             aria-checked={modo === m.id}
                                             className={`btn-idioma ${modo === m.id ? 'btn-idioma--activo' : ''}`}
                                             onClick={() => setModo(m.id)}
