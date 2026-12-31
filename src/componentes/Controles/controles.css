@@ -1,62 +1,47 @@
-/* Reutiliza las clases de configUsu.css (contenedor-ajustes, btn-idioma,
-   seccion-ajuste, subtitulo-perfiles). Acá solo lo propio de los controles. */
+.controles {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.teclas-grilla {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
 
 .controles .fila-control {
     display: flex;
-    align-items: center;
+    flex-direction: column;
     justify-content: space-between;
-    gap: 10px;
+    gap: 4px;
     min-width: 0;
 }
 
 .fila-control__accion {
-    min-width: 0;
-    font-size: 15px;
+    font-size: 12px;
     font-weight: 600;
     overflow-wrap: anywhere;
 }
 
 .btn-tecla {
-    flex-shrink: 0;
-    min-width: 128px;
-    box-sizing: border-box;
-    padding: 9px 12px;
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 8px;
     border: 2px solid #3a3fb0;
     border-radius: 8px;
     background-color: #8584d0;
     color: white;
-    font-family: inherit;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 700;
     cursor: pointer;
 }
 
 .btn-tecla--esperando {
-    background-color: #b3b9ea;
-    box-shadow: 0 0 0 2px white;
+    background-color: #3a3fb0;
 }
 
-.btn-tecla:focus-visible,
-.controles .btn-idioma:focus-visible {
-    outline: 3px solid rgba(255, 255, 255, 0.85);
+.btn-tecla:focus-visible {
+    outline: 3px solid #22245c;
     outline-offset: 2px;
-}
-
-@media screen and (max-width: 600px) {
-    .fila-control__accion {
-        font-size: 12px;
-    }
-
-    .btn-tecla {
-        min-width: 100px;
-        padding: 7px 9px;
-        font-size: 12px;
-    }
-}
-
-@media screen and (max-height: 450px) {
-    .btn-tecla {
-        padding: 5px 9px;
-        font-size: 12px;
-    }
 }
