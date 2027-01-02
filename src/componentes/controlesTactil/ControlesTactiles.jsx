@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { BOTONES, estiloBoton, leerDisposicion, suscribirDisposicion } from '../../game/utilidades/disposicionTactil.js';
 import BotonTactil from './BotonTactil.jsx';
+import { BOTONES, estiloBoton, leerDisposicion, suscribirDisposicion } from '../../game/utilidades/disposicionTactil.js';
 import './controlesTactiles.css';
 
 // Acción que hay bajo el dedo (o null)
@@ -13,6 +13,7 @@ export default function ControlesTactiles({ entrada }) {
     const enAgua = useSyncExternalStore(entrada.suscribir, entrada.getEnAgua);
 
     const fantasma = useSyncExternalStore(entrada.suscribir, entrada.getFantasma);
+
     const disposicion = useSyncExternalStore(suscribirDisposicion, leerDisposicion);
 
     // pointerId -> acción que ese dedo tiene apretada
