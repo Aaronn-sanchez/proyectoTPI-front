@@ -33,7 +33,6 @@ export default function ConfigUsuario() {
     });
     const [seccion, setSeccion] = useState(SECCIONES[0].id);
     const { Componente } = SECCIONES.find((s) => s.id === seccion);
-    const perfilActivo = perfiles.find((p) => p.es_activo);
 
     function mostrar(datos) {
         setVolumen(datos.configuracion.volumen_musica);
@@ -104,17 +103,14 @@ export default function ConfigUsuario() {
     return (
         <Layout>
             <Caja className="ajustes-panel">
-                <header className="ajustes-barra">
-                    <button type="button" className="btn-volver" onClick={() => window.history.back()}>
-                        ← Atrás
-                    </button>
-
-                    <nav className="ajustes-pestanas" aria-label="Secciones de ajustes">
+                <aside className="ajustes-menu">
+                    <h1>Ajustes</h1>
+                    <nav aria-label="Secciones de ajustes">
                         {SECCIONES.map((s) => (
                             <button
                                 key={s.id}
                                 type="button"
-                                className="ajustes-pestana"
+                                className="ajustes-menu__item"
                                 aria-current={seccion === s.id ? 'page' : undefined}
                                 onClick={() => setSeccion(s.id)}
                             >
@@ -122,11 +118,10 @@ export default function ConfigUsuario() {
                             </button>
                         ))}
                     </nav>
-
-                    <span className="ajustes-perfil">
-                        {perfilActivo ? `Perfil activo: ${perfilActivo.nombre}` : 'Sin perfil'}
-                    </span>
-                </header>
+                    <button type="button" className="btn-volver" onClick={() => window.history.back()}>
+                        ← Atrás
+                    </button>
+                </aside>
 
                 <div className="ajustes-contenido">
                     {error && <p className="ajustes-error" role="alert">{error}</p>}

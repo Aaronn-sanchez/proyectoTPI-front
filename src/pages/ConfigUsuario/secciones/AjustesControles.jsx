@@ -1,66 +1,81 @@
+import { useState } from 'react';
 import Controles from '../../../componentes/Controles/controles';
-import useModoEntrada from '../../../hooks/useModoEntrada';
-import { LISTA_MODOS } from '../../../game/utilidades/modoEntrada';
 
-export default function AjustesControles({ controles, guardarControles }) {
-    const { modo, setModo, hayTactil, mostrarTactil, tecladoActivo } = useModoEntrada();
-    const modoElegido = LISTA_MODOS.find((m) => m.id === modo);
+export default function AjustesControles({
+    perfiles, maxPerfiles, controles, guardarControles,
+    aplicarPerfil, anadirPerfil, eliminarPerfil,
+}) {
+    const [seleccionado, setSeleccionado] = useState(null);
+    const [nombre, setNombre] = useState('');
+    const activo = perfiles.find((p) => p.es_activo);
 
-    const estados = [
-        { texto: `Pantalla táctil: ${hayTactil ? 'detectada' : 'no detectada'}`, activo: hayTactil },
-        { texto: `Botones: ${mostrarTactil ? 'sí' : 'no'}`, activo: mostrarTactil },
-        { texto: `Teclado: ${tecladoActivo ? 'sí' : 'no'}`, activo: tecladoActivo },
-    ];
+    function elegir(id) {
+        if (seleccionado === id) return setSeleccionado(null);
+        setSeleccionado(id);
+        aplicarPerfil(id);
+    }
+
+    async function enviar(e) {
+        e.preventDefault();
+        if (nombre.trim() && await anadirPerfil(nombre.trim())) setNombre('');
+    }
 
     return (
         <div className="ajustes-grilla">
-            <section className="tarjeta tarjeta--ancha">
-                <h2>Modo de entrada</h2>
-                <div className="contenedor-modos" role="radiogroup" aria-label="Modo de entrada">
-                    {LISTA_MODOS.map((m) => (
-                        <button
-                            key={m.id}
-                            type="button"
-                            role="radio"
-                            aria-checked={modo === m.id}
-                            className={`btn-idioma ${modo === m.id ? 'btn-idioma--activo' : ''}`}
-                            onClick={() => setModo(m.id)}
-                        >
-                            {m.nombre}
-                        </button>
-                    ))}
-                </div>
-                <p className="subtitulo-perfiles">{modoElegido?.descripcion}</p>
-                <div className="estado-entrada" aria-live="polite">
-                    {estados.map((e) => (
-                        <span key={e.texto} className={`estado-etiqueta ${e.activo ? 'estado-si' : 'estado-no'}`}>
-                            {e.texto}
-                        </span>
-                    ))}
-                </div>
-            </section>
+            <div className="contenedor-ajustes">
+                <section className="seccion-ajuste">
+                    <h2>Mis perfiles</h2>
+                    <p className="subtitulo-perfiles">
+                        Hasta {maxPerfiles}. Cada uno guarda volumen, idioma y controles.
+                    </p>
 
-            <section className="tarjeta">
-                <h2>Teclado</h2>
-                <Controles controles={controles} onGuardar={guardarControles} />
-            </section>
+                    {perfiles.map((perfil) => (
+                        <div className="fila-perfil" key={perfil.id_perfil}>
+                            <button
+                                type="button"
+                                className={`btn-perfil ${seleccionado === perfil.id_perfil ? 'perfil-seleccionado' : ''}`}
+                                onClick={() => elegir(perfil.id_perfil)}
+                                aria-pressed={seleccionado === perfil.id_perfil}
+                            >
+                                {perfil.nombre}
+                            </button>
+                            {seleccionado === perfil.id_perfil && (
+                                <button
+                                    type="button"
+                                    className="btn-cerrar-perfil"
+                                    aria-label={`Borrar perfil ${perfil.nombre}`}
+                                    onClick={() => {
+                                        eliminarPerfil(perfil.id_perfil);
+                                        setSeleccionado(null);
+                                    }}
+                                >
+                                    ✕
+                                </button>
+                            )}
+                        </div>
+                    ))}
 
-            <section className="tarjeta">
-                <h2>Botones táctiles</h2>
-                <div className="vista-tactil" aria-hidden="true">
-                    <div className="vista-tactil__grupo">
-                        <span>◀</span>
-                        <span>▶</span>
-                    </div>
-                    <div className="vista-tactil__grupo">
-                        <span>Bucear</span>
-                        <span>Salto</span>
-                    </div>
-                </div>
-                <button type="button" className="btn-personalizar" disabled>
-                    Personalizar botones (próximamente)
-                </button>
-            </section>
+                    {perfiles.length < maxPerfiles && (
+                        <form className="fila-perfil" onSubmit={enviar}>
+                            <input
+                                type="text"
+                                className="input-perfil"
+                                placeholder="Añadir +"
+                                maxLength={30}
+                                value={nombre}
+                                onChange={(e) => setNombre(e.target.value)}
+                            />
+                            <button type="submit" className="btn-guardar-perfil">Guardar</button>
+                        </form>
+                    )}
+                </section>
+            </div>
+
+            <Controles
+                nombrePerfil={activo?.nombre ?? null}
+                controles={controles}
+                onGuardar={guardarControles}
+            />
         </div>
     );
 }

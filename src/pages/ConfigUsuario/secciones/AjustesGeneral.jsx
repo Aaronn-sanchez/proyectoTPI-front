@@ -1,98 +1,79 @@
-import { useState } from 'react';
+import useModoEntrada from '../../../hooks/useModoEntrada';
+import { LISTA_MODOS } from '../../../game/utilidades/modoEntrada';
 
 const IDIOMAS = ['Español', 'English'];
 
-export default function AjustesGeneral({
-    volumen, setVolumen, guardarVolumen, idioma, elegirIdioma,
-    perfiles, maxPerfiles, aplicarPerfil, anadirPerfil, eliminarPerfil,
-}) {
-    const [nombre, setNombre] = useState('');
-
-    async function enviar(e) {
-        e.preventDefault();
-        if (nombre.trim() && await anadirPerfil(nombre.trim())) setNombre('');
-    }
+export default function AjustesGeneral({ volumen, setVolumen, guardarVolumen, idioma, elegirIdioma }) {
+    const { modo, setModo, hayTactil, mostrarTactil, tecladoActivo } = useModoEntrada();
+    const modoElegido = LISTA_MODOS.find((m) => m.id === modo);
 
     return (
         <div className="ajustes-grilla">
-            <section className="tarjeta">
-                <h2>Música</h2>
-                <input
-                    type="range"
-                    className="slider-musica"
-                    min="0"
-                    max="100"
-                    value={volumen}
-                    onChange={(e) => setVolumen(Number(e.target.value))}
-                    onPointerUp={guardarVolumen}
-                    onKeyUp={guardarVolumen}
-                    style={{ '--valor': volumen }}
-                    aria-label="Volumen de la música"
-                />
-            </section>
+            <div className="contenedor-ajustes">
+                <section className="seccion-ajuste">
+                    <h2>Música</h2>
+                    <input
+                        type="range"
+                        className="slider-musica"
+                        min="0"
+                        max="100"
+                        value={volumen}
+                        onChange={(e) => setVolumen(Number(e.target.value))}
+                        onPointerUp={guardarVolumen}
+                        onKeyUp={guardarVolumen}
+                        style={{ '--valor': volumen }}
+                        aria-label="Volumen de la música"
+                    />
+                </section>
 
-            <section className="tarjeta">
-                <h2>Idioma / Language</h2>
-                <div className="contenedor-idiomas">
-                    {IDIOMAS.map((texto, valor) => (
-                        <button
-                            key={texto}
-                            type="button"
-                            className={`btn-idioma ${idioma === valor ? 'btn-idioma--activo' : ''}`}
-                            onClick={() => elegirIdioma(valor)}
-                        >
-                            {texto}
-                        </button>
-                    ))}
-                </div>
-            </section>
-
-            <section className="tarjeta tarjeta--ancha">
-                <h2>Mis perfiles</h2>
-                <p className="subtitulo-perfiles">
-                    Hasta {maxPerfiles}. Cada uno guarda volumen, idioma y controles.
-                </p>
-
-                <div className="lista-perfiles">
-                    {perfiles.map((perfil) => (
-                        <div className="fila-perfil" key={perfil.id_perfil}>
+                <section className="seccion-ajuste">
+                    <h2>Idioma / Language</h2>
+                    <div className="contenedor-idiomas">
+                        {IDIOMAS.map((nombre, valor) => (
                             <button
+                                key={nombre}
                                 type="button"
-                                className={`btn-perfil ${perfil.es_activo ? 'perfil-seleccionado' : ''}`}
-                                onClick={() => aplicarPerfil(perfil.id_perfil)}
-                                aria-pressed={perfil.es_activo}
+                                className={`btn-idioma ${idioma === valor ? 'btn-idioma--activo' : ''}`}
+                                onClick={() => elegirIdioma(valor)}
                             >
-                                {perfil.nombre}
+                                {nombre}
                             </button>
-                            {perfil.es_activo && (
-                                <button
-                                    type="button"
-                                    className="btn-cerrar-perfil"
-                                    aria-label={`Borrar perfil ${perfil.nombre}`}
-                                    onClick={() => eliminarPerfil(perfil.id_perfil)}
-                                >
-                                    ✕
-                                </button>
-                            )}
-                        </div>
-                    ))}
+                        ))}
+                    </div>
+                </section>
+            </div>
 
-                    {perfiles.length < maxPerfiles && (
-                        <form className="fila-perfil" onSubmit={enviar}>
-                            <input
-                                type="text"
-                                className="input-perfil"
-                                placeholder="Añadir +"
-                                aria-label="Nombre del perfil nuevo"
-                                maxLength={30}
-                                value={nombre}
-                                onChange={(e) => setNombre(e.target.value)}
-                            />
-                            <button type="submit" className="btn-guardar-perfil">Guardar</button>
-                        </form>
-                    )}
-                </div>
-            </section>
+            <div className="contenedor-ajustes">
+                <section className="seccion-ajuste">
+                    <h2>Modo de entrada</h2>
+                    <div className="contenedor-idiomas contenedor-modos" role="radiogroup" aria-label="Modo de entrada">
+                        {LISTA_MODOS.map((m) => (
+                            <button
+                                key={m.id}
+                                type="button"
+                                role="radio"
+                                aria-checked={modo === m.id}
+                                className={`btn-idioma ${modo === m.id ? 'btn-idioma--activo' : ''}`}
+                                onClick={() => setModo(m.id)}
+                            >
+                                {m.nombre}
+                            </button>
+                        ))}
+                    </div>
+                    <p className="subtitulo-perfiles">{modoElegido?.descripcion}</p>
+                    <div className="estado-entrada" aria-live="polite">
+                        <span className={`estado-etiqueta ${hayTactil ? 'estado-si' : 'estado-no'}`}>
+                            Pantalla táctil: {hayTactil ? 'detectada' : 'no detectada'}
+                        </span>
+                        <span className={`estado-etiqueta ${mostrarTactil ? 'estado-si' : 'estado-no'}`}>
+                            Botones: {mostrarTactil ? 'sí' : 'no'}
+                        </span>
+                        <span className={`estado-etiqueta ${tecladoActivo ? 'estado-si' : 'estado-no'}`}>
+                            Teclado: {tecladoActivo ? 'sí' : 'no'}
+                        </span>
+                    </div>
+                </section>
+            </div>
         </div>
     );
 }
