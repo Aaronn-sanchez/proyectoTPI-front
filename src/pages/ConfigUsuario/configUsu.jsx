@@ -4,6 +4,7 @@ import '../../componentes/btn-volver.css';
 import Layout from '../../componentes/Layout';
 import Caja from '../../componentes/Caja';
 import { CONTROLES_POR_DEFECTO } from '../../game/configs/controlesPorDefecto';
+import { leerDisposicion, sincronizarDisposicion } from '../../game/utilidades/disposicionTactil';
 import AjustesGeneral from './secciones/AjustesGeneral';
 import AjustesControles from './secciones/AjustesControles';
 
@@ -51,6 +52,8 @@ export default function ConfigUsuario() {
                 CONTROLES_POR_DEFECTO.benteveo,
         });
 
+        sincronizarDisposicion(datos.configuracion.controles_tactiles);
+
         setError('');
     }
 
@@ -78,6 +81,14 @@ export default function ConfigUsuario() {
         );
     }
 
+    function guardarTactiles(personaje, config) {
+        ejecutar(() =>
+            actualizarConfiguracion({
+                controles_tactiles: { ...leerDisposicion(), [personaje]: config },
+            })
+        );
+    }
+
     function elegirIdioma(valor) {
         ejecutar(() => actualizarConfiguracion({ idioma: valor }));
     }
@@ -95,7 +106,7 @@ export default function ConfigUsuario() {
     const ajustes = {
         volumen, setVolumen, guardarVolumen,
         idioma, elegirIdioma,
-        perfiles, maxPerfiles, controles, guardarControles,
+        perfiles, maxPerfiles, controles, guardarControles, guardarTactiles,
         aplicarPerfil: (id) => ejecutar(() => aplicarPerfil(id)),
         anadirPerfil,
         eliminarPerfil: (id) => ejecutar(() => borrarPerfil(id)),

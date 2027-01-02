@@ -1,21 +1,30 @@
 import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-    BOTONES, DISPOSICION_POR_DEFECTO, MARGEN_SUPERIOR,
-    estiloBoton, guardarDisposicion, leerDisposicion,
+    DISPOSICION_POR_DEFECTO, MARGEN_SUPERIOR,
+    botonesVisibles, estiloBoton, leerDisposicion,
 } from '../../game/utilidades/disposicionTactil.js';
 import './controlesTactiles.css';
 
 const limitar = (v, min, max) => Math.min(max, Math.max(min, v));
 
-export default function EditorTactil({ onCerrar }) {
-    const [borrador, setBorrador] = useState(leerDisposicion);
-    const [elegido, setElegido] = useState('saltar');
+export default function EditorTactil({ personaje, onGuardar, onCerrar }) {
+    const [borrador, setBorrador] = useState(() => leerDisposicion()[personaje]);
+    const [elegido, setElegido] = useState('izquierda');
     const area = useRef(null);
     const arrastre = useRef(null);
 
     function cambiar(accion, cambios) {
         setBorrador((b) => ({ ...b, [accion]: { ...b[accion], ...cambios } }));
+    }
+
+    // Vuelve posiciones y tamaños, sin cambiar la variante de salto ni el lado
+    function restablecer() {
+        const base = DISPOSICION_POR_DEFECTO[personaje];
+        setBorrador((b) => ({
+            ...base,
+            ...(personaje === 'benteveo' && { modoSalto: b.modoSalto, lado: b.lado }),
+        }));
     }
 
     function tomar(e, accion) {
@@ -48,9 +57,15 @@ export default function EditorTactil({ onCerrar }) {
 
     return createPortal(
         <div className="editor-tactil" ref={area} role="dialog" aria-modal="true" aria-label="Editor de botones">
+            {borrador.modoSalto === 'zona' && (
+                <div className={`zona-salto zona-salto--${borrador.lado} zona-salto--editor`}>
+                    Zona de salto
+                </div>
+            )}
+
             <div className="editor-tactil__barra">
                 <button type="button" onClick={onCerrar}>Cancelar</button>
-                <button type="button" onClick={() => setBorrador(DISPOSICION_POR_DEFECTO)}>Restablecer</button>
+                <button type="button" onClick={restablecer}>Restablecer</button>
 
                 <label>
                     Tamaño
@@ -64,12 +79,12 @@ export default function EditorTactil({ onCerrar }) {
                 </label>
 
                 <button type="button" className="editor-tactil__guardar"
-                    onClick={() => { guardarDisposicion(borrador); onCerrar(); }}>
+                    onClick={() => { onGuardar(personaje, borrador); onCerrar(); }}>
                     Guardar
                 </button>
             </div>
 
-            {BOTONES.map(({ accion, etiqueta }) => (
+            {botonesVisibles(personaje, borrador).map(({ accion, etiqueta }) => (
                 <button
                     key={accion}
                     type="button"

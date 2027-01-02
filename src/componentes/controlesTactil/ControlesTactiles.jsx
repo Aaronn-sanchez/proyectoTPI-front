@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import BotonTactil from './BotonTactil.jsx';
-import { BOTONES, estiloBoton, leerDisposicion, suscribirDisposicion } from '../../game/utilidades/disposicionTactil.js';
+import {
+    botonesVisibles, estiloBoton, leerDisposicion, suscribirDisposicion,
+} from '../../game/utilidades/disposicionTactil.js';
 import './controlesTactiles.css';
 
-// Acción que hay bajo el dedo (o null)
+// Acción del botón que hay bajo el dedo (o null). La zona de salto no cuenta acá.
 function accionEn(x, y) {
     const el = document.elementFromPoint(x, y);
     return el?.closest?.('[data-accion]')?.dataset.accion ?? null;
@@ -11,14 +13,17 @@ function accionEn(x, y) {
 
 export default function ControlesTactiles({ entrada }) {
     const enAgua = useSyncExternalStore(entrada.suscribir, entrada.getEnAgua);
-
     const fantasma = useSyncExternalStore(entrada.suscribir, entrada.getFantasma);
-
-    const disposicion = useSyncExternalStore(suscribirDisposicion, leerDisposicion);
+    const personaje = useSyncExternalStore(entrada.suscribir, entrada.getPersonaje);
+    const config = useSyncExternalStore(suscribirDisposicion, leerDisposicion)[personaje];
 
     // pointerId -> acción que ese dedo tiene apretada
     const dedos = useRef(new Map());
     const [activas, setActivas] = useState({});
+
+    // Señales visuales de los toques en la zona
+    const [toques, setToques] = useState([]);
+    const contador = useRef(0);
 
     function refrescarVisual() {
         const nuevo = {};
@@ -48,17 +53,31 @@ export default function ControlesTactiles({ entrada }) {
         refrescarVisual();
     }
 
+    // Un toque en la zona es un solo aleteo, aunque el dedo quede apoyado
+    function tocarZona(e) {
+        entrada.presionar('aletear', e.pointerId);
+        entrada.soltar('aletear', e.pointerId);
+
+        const r = e.target.getBoundingClientRect();
+        contador.current += 1;
+        const toque = { id: contador.current, x: e.clientX - r.left, y: e.clientY - r.top };
+        setToques((t) => [...t, toque]);
+    }
+
     function alPresionar(e) {
+        // Los botones están encima de la zona, así que tienen prioridad
         const accion = accionEn(e.clientX, e.clientY);
-        if (!accion) return;
+        const enZona = Boolean(e.target.dataset.zona);
+        if (!accion && !enZona) return;
 
         e.preventDefault();
-        e.stopPropagation(); // la zona de salto (etapa 4) no debe contarlo doble
+        e.stopPropagation();
 
-        // En táctil el navegador captura el puntero en el botón tocado:
-        // hay que liberarlo ahí (e.target), no en el contenedor
+        // En táctil el navegador captura el puntero en el elemento tocado
         e.target.releasePointerCapture?.(e.pointerId);
-        mover(e.pointerId, accion);
+
+        if (accion) mover(e.pointerId, accion);
+        else tocarZona(e);
     }
 
     // El seguimiento del dedo va en window: funciona aunque el dedo salga de los botones
@@ -82,11 +101,11 @@ export default function ControlesTactiles({ entrada }) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [entrada]);
 
-    // Al cambiar de modo fantasma los botones son otros: se limpia todo
+    // Si cambian los botones (fantasma o personaje), se limpia todo
     useEffect(() => {
         dedos.current.clear();
         refrescarVisual();
-    }, [fantasma]);
+    }, [fantasma, personaje]);
 
     // Si Bucear se apaga con un dedo encima, se limpia
     useEffect(() => {
@@ -113,17 +132,36 @@ export default function ControlesTactiles({ entrada }) {
                     </div>
                 </div>
             ) : (
-                BOTONES.map(({ accion, etiqueta }) => (
-                    <BotonTactil
-                        key={accion}
-                        accion={accion}
-                        etiqueta={etiqueta}
-                        className="boton-tactil--redondo"
-                        style={estiloBoton(disposicion[accion])}
-                        disabled={accion === 'bucear' && !enAgua}
-                        activo={activas[accion]}
-                    />
-                ))
+                <>
+                    {/* La zona va primero: queda debajo de los botones */}
+                    {config.modoSalto === 'zona' && (
+                        <div
+                            className={`zona-salto zona-salto--${config.lado}`}
+                            data-zona="salto"
+                        >
+                            {toques.map((t) => (
+                                <span
+                                    key={t.id}
+                                    className="zona-salto__toque"
+                                    style={{ left: t.x, top: t.y }}
+                                    onAnimationEnd={() => setToques((lista) => lista.filter((x) => x.id !== t.id))}
+                                />
+                            ))}
+                        </div>
+                    )}
+
+                    {botonesVisibles(personaje, config).map(({ accion, etiqueta }) => (
+                        <BotonTactil
+                            key={accion}
+                            accion={accion}
+                            etiqueta={etiqueta}
+                            className="boton-tactil--redondo"
+                            style={estiloBoton(config[accion])}
+                            disabled={accion === 'bucear' && !enAgua}
+                            activo={activas[accion]}
+                        />
+                    ))}
+                </>
             )}
         </div>
     );

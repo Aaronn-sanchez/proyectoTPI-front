@@ -1,4 +1,6 @@
-export const ACCIONES_TACTILES = ['izquierda', 'derecha', 'saltar', 'bucear'];
+import Phaser from 'phaser';
+
+export const ACCIONES_TACTILES = ['izquierda', 'derecha', 'saltar', 'bucear', 'aletear', 'planear'];
 
 // Un solo objeto vive toda la partida: React lo escribe, la escena lo lee.
 // Cada acción guarda los punteros (dedos) que la mantienen apretada, así
@@ -7,58 +9,76 @@ export function crearAccionesEntrada() {
     const punteros = Object.fromEntries(
         ACCIONES_TACTILES.map((a) => [a, new Set()])
     );
+    // Toques nuevos sin leer: no se pierde un toque más corto que un frame
+    const pulsaciones = new Set();
     const oyentes = new Set();
     let enAgua = false;
     let fantasma = false;
+    let personaje = 'carpincho';
+
+    const avisar = () => oyentes.forEach((aviso) => aviso());
+
+    function soltarTodo() {
+        Object.values(punteros).forEach((s) => s.clear());
+        pulsaciones.clear();
+    }
+
     return {
         // Se modifica en el lugar (nunca se reemplaza el objeto)
         config: { tecladoActivo: true },
 
         presionar(accion, idPuntero = 'mouse') {
-            punteros[accion]?.add(idPuntero);
+            if (!punteros[accion] || punteros[accion].has(idPuntero)) return;
+            punteros[accion].add(idPuntero);
+            pulsaciones.add(accion);
         },
 
         soltar(accion, idPuntero = 'mouse') {
             punteros[accion]?.delete(idPuntero);
         },
 
-        soltarTodo() {
-            Object.values(punteros).forEach((s) => s.clear());
-        },
+        soltarTodo,
 
         estaPresionada(accion) {
             return (punteros[accion]?.size ?? 0) > 0;
         },
 
-        // ---- Estado del agua (lo escribe la escena, lo lee React) ----
-        getEnAgua() {
-            return enAgua;
+        // true una sola vez por cada toque
+        consumirPulsacion(accion) {
+            return pulsaciones.delete(accion);
         },
+
+        // ---- Estado del agua (lo escribe la escena, lo lee React) ----
+        getEnAgua: () => enAgua,
 
         setEnAgua(valor) {
             if (valor === enAgua) return;
             enAgua = valor;
-
             // Si sale del agua con "bucear" apretado, se suelta solo
             if (!valor) punteros.bucear.clear();
-
-            oyentes.forEach((aviso) => aviso());
+            avisar();
         },
 
-        // ---- Modo fantasma (lo escribe la escena, lo lee React) ----
-        getFantasma() {
-            return fantasma;
-        },
+        // ---- Modo fantasma ----
+        getFantasma: () => fantasma,
 
         setFantasma(valor) {
             if (valor === fantasma) return;
             fantasma = valor;
-
-            // Al cambiar de controles, no puede quedar nada apretado
-            Object.values(punteros).forEach((s) => s.clear());
-
-            oyentes.forEach((aviso) => aviso());
+            soltarTodo();
+            avisar();
         },
+
+        // ---- Personaje del nivel ----
+        getPersonaje: () => personaje,
+
+        setPersonaje(valor) {
+            if (valor === personaje) return;
+            personaje = valor;
+            soltarTodo();
+            avisar();
+        },
+
         // Para useSyncExternalStore
         suscribir(aviso) {
             oyentes.add(aviso);
@@ -72,8 +92,7 @@ export function crearAccionesEntrada() {
     };
 }
 
-// Devuelve { accion: { isDown } } combinando teclado y táctil.
-// El carpincho solo lee isDown, así que no hay que tocar su lógica.
+// Devuelve { accion: { isDown, justDown() } } combinando teclado y táctil
 export function combinarTeclas(teclas, entrada) {
     return Object.fromEntries(
         Object.entries(teclas).map(([accion, tecla]) => [
@@ -84,6 +103,12 @@ export function combinarTeclas(teclas, entrada) {
                         (entrada.config.tecladoActivo && tecla.isDown) ||
                         entrada.estaPresionada(accion)
                     );
+                },
+                justDown() {
+                    // Se leen las dos siempre, para que ninguna quede pendiente
+                    const teclado = Phaser.Input.Keyboard.JustDown(tecla);
+                    const toque = entrada.consumirPulsacion(accion);
+                    return (entrada.config.tecladoActivo && teclado) || toque;
                 },
             },
         ])

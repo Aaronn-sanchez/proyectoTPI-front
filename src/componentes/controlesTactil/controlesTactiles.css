@@ -4,9 +4,10 @@
     inset: 0;
     z-index: 50;
     pointer-events: none;
-    /* solo los botones reciben toques */
+    /* solo los botones y la zona reciben toques */
 }
 
+/* Cruceta del modo fantasma */
 .controles-tactiles__zona {
     position: absolute;
     bottom: calc(24px + env(safe-area-inset-bottom, 0px));
@@ -18,11 +19,6 @@
 .controles-tactiles__zona--izquierda {
     left: calc(24px + env(safe-area-inset-left, 0px));
     flex-direction: row;
-}
-
-.controles-tactiles__zona--derecha {
-    right: calc(24px + env(safe-area-inset-right, 0px));
-    flex-direction: column;
 }
 
 /* Provisorio: el arte final de Krita reemplaza estos estilos */
@@ -60,12 +56,6 @@
     cursor: not-allowed;
 }
 
-/* El dedo se rastrea desde el contenedor: los botones no capturan el puntero */
-.controles-tactiles .boton-tactil {
-    pointer-events: auto;
-}
-
-/* Cruceta del modo fantasma: arriba / izquierda-derecha / abajo */
 .cruceta {
     display: grid;
     grid-template-columns: repeat(3, 76px);
@@ -78,22 +68,51 @@
     pointer-events: none;
 }
 
-.cruceta__arriba {
-    grid-area: arriba;
+.cruceta__arriba { grid-area: arriba; }
+.cruceta__izquierda { grid-area: izquierda; }
+.cruceta__derecha { grid-area: derecha; }
+.cruceta__abajo { grid-area: abajo; }
+
+/* ---------- Zona de salto (invisible al jugar) ---------- */
+.zona-salto {
+    position: absolute;
+    top: 72px;
+    /* deja libres Menú y el HUD */
+    bottom: 0;
+    width: 50%;
+    overflow: hidden;
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
 }
 
-.cruceta__izquierda {
-    grid-area: izquierda;
+.zona-salto--derecha { right: 0; }
+.zona-salto--izquierda { left: 0; }
+
+.zona-salto__toque {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    margin: -30px 0 0 -30px;
+    border: 3px solid white;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: toque-salto 0.35s ease-out forwards;
 }
 
-.cruceta__derecha {
-    grid-area: derecha;
+@keyframes toque-salto {
+    from { transform: scale(0.4); opacity: 0.9; }
+    to { transform: scale(1.3); opacity: 0; }
 }
 
-.cruceta__abajo {
-    grid-area: abajo;
+@keyframes toque-salto-suave {
+    from { opacity: 0.7; }
+    to { opacity: 0; }
 }
 
+/* ---------- Editor ---------- */
 .editor-tactil {
     position: fixed;
     inset: 0;
@@ -102,7 +121,19 @@
     touch-action: none;
 }
 
+.zona-salto--editor {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 3px dashed #3c3489;
+    background: rgba(60, 52, 137, 0.18);
+    color: #22245c;
+    font: 700 14px 'Plus Jakarta Sans', sans-serif;
+    pointer-events: none;
+}
+
 .editor-tactil__barra {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -144,7 +175,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .boton-tactil {
-        transition: none;
-    }
+    .boton-tactil { transition: none; }
+    .zona-salto__toque { animation-name: toque-salto-suave; }
 }
