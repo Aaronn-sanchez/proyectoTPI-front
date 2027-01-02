@@ -417,7 +417,8 @@
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: 8px;
+    gap: 20 px;
+    margin: 5px 5px 20px 5px;
 }
 
 .ajustes-menu__item {
@@ -450,7 +451,7 @@
 
 .ajustes-grilla {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    /* grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); */
     align-items: start;
     gap: 24px;
 }
@@ -462,7 +463,22 @@
         padding: 24px;
     }
 
-    .ajustes-menu { gap: 6px; padding-right: 10px; }
-    .ajustes-menu h1 { font-size: 19px; }
-    .ajustes-menu__item { padding: 6px 10px; font-size: 13px; }
+    .ajustes-menu {
+        gap: 6px;
+        padding-right: 10px;
+    }
+
+    .ajustes-menu h1 {
+        font-size: 19px;
+    }
+
+    .ajustes-menu__item {
+        padding: 6px 10px;
+        font-size: 13px;
+    }
+
+    .ajustes-menu nav {
+        gap: 10px;
+        margin: 5px;
+    }
 }
