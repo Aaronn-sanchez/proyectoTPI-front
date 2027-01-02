@@ -111,7 +111,6 @@ function convertirCodigoPhaser(code) {
 }
 
 export default function ControlesPersonaje({
-    nombrePerfil = null,
     controles = CONTROLES_POR_DEFECTO,
     onGuardar = () => { },
 }) {
@@ -202,15 +201,7 @@ export default function ControlesPersonaje({
     }, [accionActiva, personaje, controles, onGuardar]);
 
     return (
-        <main className="contenedor-ajustes controles">
-            <h1>Controles</h1>
-
-            <p className="subtitulo-perfiles">
-                {nombrePerfil
-                    ? `Perfil activo: ${nombrePerfil}`
-                    : 'Sin perfil elegido: controles por defecto'}
-            </p>
-
+        <div className="controles">
             <div className="contenedor-idiomas" role="tablist" aria-label="Personaje">
                 {PERSONAJES.map((p) => (
                     <button
@@ -226,16 +217,13 @@ export default function ControlesPersonaje({
                 ))}
             </div>
 
-            <section className="seccion-ajuste" role="tabpanel">
+            <div className="teclas-grilla" role="tabpanel">
                 {ACCIONES[personaje].map((accion) => {
                     const activa = accionActiva === accion.id;
 
                     return (
                         <div className="fila-control" key={accion.id}>
-                            <span className="fila-control__accion">
-                                {accion.etiqueta}
-                            </span>
-
+                            <span className="fila-control__accion">{accion.etiqueta}</span>
                             <button
                                 type="button"
                                 className={`btn-tecla ${activa ? 'btn-tecla--esperando' : ''}`}
@@ -247,20 +235,18 @@ export default function ControlesPersonaje({
                             >
                                 {activa
                                     ? 'Presioná una tecla…'
-                                    : nombreDeTecla(
-                                        controles[personaje]?.[accion.id]
-                                    )}
+                                    : nombreDeTecla(controles[personaje]?.[accion.id])}
                             </button>
                         </div>
                     );
                 })}
-            </section>
+            </div>
 
             <p className="subtitulo-perfiles" aria-live="polite">
                 {accionActiva
                     ? 'Presioná la nueva tecla. Con Esc cancelás.'
                     : mensaje || 'Elegí una acción para cambiar su tecla.'}
             </p>
-        </main>
+        </div>
     );
 }
