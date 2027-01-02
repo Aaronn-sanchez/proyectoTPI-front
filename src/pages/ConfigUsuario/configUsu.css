@@ -273,6 +273,57 @@
 
 /* ---------- Estado y errores ---------- */
 
+<<<<<<< HEAD
+=======
+.ajustes-error {
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 6px;
+    background-color: #e02424;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+/* Cuatro modos en 2 x 2 */
+.contenedor-modos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.contenedor-modos .btn-idioma:focus-visible {
+    outline: 3px solid rgba(255, 255, 255, 0.85);
+    outline-offset: 2px;
+}
+
+/* ---------- Tipografía ---------- */
+
+.contenedor-ajustes {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.contenedor-ajustes h1 {
+    font-family: 'Poetsen One', sans-serif;
+    font-weight: 400;
+}
+
+.contenedor-ajustes h2 {
+    font-family: 'Potta One', sans-serif;
+    font-weight: 400;
+}
+
+
+.subtitulo-perfiles,
+.ajustes-error,
+.contenedor-ajustes p {
+    font-family: 'Radio Canada', sans-serif;
+}
+
+/* Estado de la detección: verde pastel = sí, naranja claro = no */
+>>>>>>> c8596fa (xdlol)
 .estado-entrada {
     display: flex;
     flex-wrap: wrap;
@@ -294,6 +345,7 @@
     background: #ffd3a8;
 }
 
+<<<<<<< HEAD
 .ajustes-error {
     margin-bottom: 8px;
     padding: 8px 12px;
@@ -302,6 +354,174 @@
     color: white;
     font-size: 13px;
     font-weight: 600;
+=======
+.ajustes-panel .ajustes-barra .btn-volver {
+    background-color: #af4e4e;
+    color: white;
+}
+
+@media screen and (max-width: 600px) {
+    .estado-etiqueta {
+        padding: 3px 8px;
+        font-size: 10px;
+    }
+}
+
+
+@media screen and (max-width: 1024px) {
+    .contenedor-ajustes {
+        gap: 10px;
+    }
+
+    .contenedor-ajustes h1 {
+        font-size: 25px;
+    }
+
+    .seccion-ajuste h2 {
+        font-size: 17px;
+    }
+
+    .btn-perfil,
+    .input-perfil {
+        padding: 10px 12px;
+        font-size: 15px;
+    }
+}
+
+/* ---------- Celulares ---------- */
+
+@media screen and (max-width: 600px) {
+    .contenedor-ajustes {
+        gap: 9px;
+    }
+
+    .contenedor-ajustes h1 {
+        font-size: 21px;
+    }
+
+    .seccion-ajuste {
+        gap: 7px;
+    }
+
+    .seccion-ajuste h2 {
+        font-size: 15px;
+    }
+
+    .slider-musica {
+        height: 14px;
+    }
+
+    .slider-musica::-webkit-slider-thumb {
+        width: 20px;
+        height: 20px;
+    }
+
+    .slider-musica::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+    }
+
+    .contenedor-idiomas {
+        gap: 10px;
+    }
+
+    .btn-idioma {
+        padding: 8px 10px;
+        font-size: 13px;
+    }
+
+    .subtitulo-perfiles {
+        font-size: 11px;
+    }
+
+    .btn-perfil,
+    .input-perfil {
+        padding: 8px 10px;
+        font-size: 13px;
+    }
+
+    .btn-cerrar-perfil {
+        width: 34px;
+        height: 34px;
+        font-size: 15px;
+    }
+
+    .btn-guardar-perfil {
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+
+    .ajustes-error {
+        font-size: 12px;
+    }
+}
+
+/* ---------- Dispositivos con poca altura ---------- */
+
+@media screen and (max-height: 450px) {
+    .contenedor-ajustes {
+        gap: 7px;
+    }
+
+    .contenedor-ajustes h1 {
+        font-size: 19px;
+    }
+
+    .seccion-ajuste {
+        gap: 5px;
+    }
+
+    .seccion-ajuste h2 {
+        font-size: 14px;
+    }
+
+    .btn-perfil,
+    .input-perfil {
+        padding: 7px 9px;
+        font-size: 12px;
+    }
+
+    .btn-idioma {
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+
+    .btn-cerrar-perfil {
+        width: 30px;
+        height: 30px;
+    }
+
+    .btn-guardar-perfil {
+        padding: 6px 9px;
+        font-size: 11px;
+    }
+}
+
+.caja-menu-base.ajustes-panel {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 20px;
+    width: min(860px, calc(100vw - 30px));
+    height: min(540px, calc(100dvh - 30px));
+    padding: 34px;
+}
+
+.ajustes-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 16px;
+    border-right: 2px solid rgba(255, 255, 255, 0.5);
+}
+
+.ajustes-menu h1 {
+    color: #fff;
+    font-family: 'Poetsen One', sans-serif;
+    font-weight: 400;
+>>>>>>> c8596fa (xdlol)
     text-align: center;
     overflow-wrap: anywhere;
 }
