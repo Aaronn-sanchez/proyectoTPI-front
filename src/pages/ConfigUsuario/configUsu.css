@@ -306,6 +306,23 @@
     color: white;
 }
 
+.vista-tactil__zona {
+    position: absolute;
+    top: 25%;
+    bottom: 0;
+    width: 50%;
+    border: 2px dashed #3c3489;
+    background: rgba(60, 52, 137, 0.15);
+}
+
+.vista-tactil__zona--derecha {
+    right: 0;
+}
+
+.vista-tactil__zona--izquierda {
+    left: 0;
+}
+
 /* ---------- Pantallas chicas ---------- */
 
 /* Celular en horizontal. El padding no baja de 26px por el borde del QA */

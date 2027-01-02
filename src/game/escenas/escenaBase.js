@@ -461,11 +461,8 @@ export default class EscenaBase extends Scene {
             ])
         );
 
-        // El carpincho mezcla teclado y botones táctiles. El benteveo queda solo con
-        // teclado hasta su etapa: usa JustDown(), que necesita la Key original.
-        this.teclasPersonaje = tipo === "carpincho"
-            ? combinarTeclas(teclas, this.entrada)
-            : teclas;
+        this.entrada.setPersonaje(tipo);
+        this.teclasPersonaje = combinarTeclas(teclas, this.entrada);
     }
 
     ajustarZoom(limites) {

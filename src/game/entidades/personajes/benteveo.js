@@ -136,13 +136,12 @@ export function iniciarBenteveo(personaje) {
     // MOVIMIENTO
     // ==========================================================
     personaje.mover = function (teclas, delta) {
-        const justDown = Phaser.Input.Keyboard.JustDown;
 
         const izq = teclas.izquierda.isDown;
         const der = teclas.derecha.isDown;
 
         // Aletear ocurre una sola vez por pulsación.
-        const aleteo = justDown(teclas.aletear);
+        const aleteo = teclas.aletear.justDown();
 
         // Planear funciona mientras mantenemos la tecla.
         const mantiene = teclas.planear.isDown;

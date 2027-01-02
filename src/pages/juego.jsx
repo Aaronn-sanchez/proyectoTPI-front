@@ -18,6 +18,7 @@ import { crearAccionesEntrada } from '../game/utilidades/accionesEntrada.js';
 import ControlesTactiles from '../componentes/controlesTactil/ControlesTactiles.jsx';
 import useVertical from '../componentes/avisoRotar/useVertical';
 import './juego.css';
+import { sincronizarDisposicion } from '../game/utilidades/disposicionTactil.js';
 
 // La pantalla de carga se queda al menos este tiempo
 const MIN_CARGA_MS = 1500;
@@ -156,6 +157,7 @@ export default function Juego({ id }) {
             if (!guardado) {
                 try {
                     const respuesta = await obtenerUltimoGuardado(idNivel);
+
                     guardado = respuesta.guardado;
                 } catch (error) {
                     console.error(
@@ -170,6 +172,7 @@ export default function Juego({ id }) {
 
             try {
                 const respuesta = await obtenerConfiguracion();
+                sincronizarDisposicion(respuesta.configuracion.controles_tactiles);
 
                 controles = {
                     carpincho: respuesta.configuracion.controles_carpincho,
