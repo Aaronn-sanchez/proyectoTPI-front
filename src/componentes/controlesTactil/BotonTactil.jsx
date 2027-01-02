@@ -5,6 +5,7 @@ export default function BotonTactil({
     className = '',
     disabled = false,
     activo = false,
+    style
 }) {
     return (
         <button

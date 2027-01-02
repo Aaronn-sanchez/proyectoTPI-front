@@ -229,32 +229,25 @@
 /* ---------- Botones táctiles (vista previa) ---------- */
 
 .vista-tactil {
-    display: flex;
+    position: relative;
     flex: 1;
-    align-items: flex-end;
-    justify-content: space-between;
-    min-height: 90px;
-    padding: 8px;
+    min-height: 130px;
     border-radius: 8px;
     background: #AFDEEB;
 }
 
-.vista-tactil__grupo {
-    display: flex;
-    gap: 6px;
-}
-
-.vista-tactil__grupo span {
+.vista-tactil span {
+    position: absolute;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
-    border: 2px solid white;
+    width: 30px;
+    height: 30px;
+    transform: translate(-50%, -50%);
     border-radius: 50%;
     background: #464646;
     color: white;
-    font-size: 11px;
+    font-size: 8px;
 }
 
 .btn-personalizar {
@@ -264,6 +257,7 @@
     background: #b3b9ea;
     color: #22245c;
     font-weight: 700;
+    cursor: pointer;
 }
 
 /* ---------- Estado y errores ---------- */
@@ -305,6 +299,11 @@
 .ajustes-panel input:focus-visible {
     outline: 3px solid #F89E38;
     outline-offset: 1px;
+}
+
+.ajustes-panel .ajustes-barra .btn-volver {
+    background-color: #a84343;
+    color: white;
 }
 
 /* ---------- Pantallas chicas ---------- */

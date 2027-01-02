@@ -1,10 +1,15 @@
 import Controles from '../../../componentes/Controles/controles';
 import useModoEntrada from '../../../hooks/useModoEntrada';
 import { LISTA_MODOS } from '../../../game/utilidades/modoEntrada';
+import { useState, useSyncExternalStore } from 'react';
+import EditorTactil from '../../../componentes/controlesTactil/EditorTactil';
+import { BOTONES, leerDisposicion, suscribirDisposicion } from '../../../game/utilidades/disposicionTactil';
 
 export default function AjustesControles({ controles, guardarControles }) {
     const { modo, setModo, hayTactil, mostrarTactil, tecladoActivo } = useModoEntrada();
     const modoElegido = LISTA_MODOS.find((m) => m.id === modo);
+    const [editando, setEditando] = useState(false);
+    const disposicion = useSyncExternalStore(suscribirDisposicion, leerDisposicion);
 
     const estados = [
         { texto: `Pantalla táctil: ${hayTactil ? 'detectada' : 'no detectada'}`, activo: hayTactil },
@@ -48,18 +53,16 @@ export default function AjustesControles({ controles, guardarControles }) {
             <section className="tarjeta">
                 <h2>Botones táctiles</h2>
                 <div className="vista-tactil" aria-hidden="true">
-                    <div className="vista-tactil__grupo">
-                        <span>◀</span>
-                        <span>▶</span>
-                    </div>
-                    <div className="vista-tactil__grupo">
-                        <span>Bucear</span>
-                        <span>Salto</span>
-                    </div>
+                    {BOTONES.map(({ accion, etiqueta }) => (
+                        <span key={accion} style={{ left: `${disposicion[accion].x}%`, top: `${disposicion[accion].y}%` }}>
+                            {etiqueta}
+                        </span>
+                    ))}
                 </div>
-                <button type="button" className="btn-personalizar" disabled>
-                    Personalizar botones (próximamente)
+                <button type="button" className="btn-personalizar" onClick={() => setEditando(true)}>
+                    Personalizar botones
                 </button>
+                {editando && <EditorTactil onCerrar={() => setEditando(false)} />}
             </section>
         </div>
     );

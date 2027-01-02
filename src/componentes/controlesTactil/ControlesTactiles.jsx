@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { BOTONES, estiloBoton, leerDisposicion, suscribirDisposicion } from '../../game/utilidades/disposicionTactil.js';
 import BotonTactil from './BotonTactil.jsx';
 import './controlesTactiles.css';
 
@@ -12,6 +13,7 @@ export default function ControlesTactiles({ entrada }) {
     const enAgua = useSyncExternalStore(entrada.suscribir, entrada.getEnAgua);
 
     const fantasma = useSyncExternalStore(entrada.suscribir, entrada.getFantasma);
+    const disposicion = useSyncExternalStore(suscribirDisposicion, leerDisposicion);
 
     // pointerId -> acción que ese dedo tiene apretada
     const dedos = useRef(new Map());
@@ -110,23 +112,17 @@ export default function ControlesTactiles({ entrada }) {
                     </div>
                 </div>
             ) : (
-                <>
-                    <div className="controles-tactiles__zona controles-tactiles__zona--izquierda">
-                        <BotonTactil accion="izquierda" etiqueta="◀" activo={activas.izquierda} />
-                        <BotonTactil accion="derecha" etiqueta="▶" activo={activas.derecha} />
-                    </div>
-
-                    <div className="controles-tactiles__zona controles-tactiles__zona--derecha">
-                        <BotonTactil accion="saltar" etiqueta="Salto" className="boton-tactil--redondo" activo={activas.saltar} />
-                        <BotonTactil
-                            accion="bucear"
-                            etiqueta="Bucear"
-                            className="boton-tactil--redondo"
-                            disabled={!enAgua}
-                            activo={activas.bucear}
-                        />
-                    </div>
-                </>
+                BOTONES.map(({ accion, etiqueta }) => (
+                    <BotonTactil
+                        key={accion}
+                        accion={accion}
+                        etiqueta={etiqueta}
+                        className="boton-tactil--redondo"
+                        style={estiloBoton(disposicion[accion])}
+                        disabled={accion === 'bucear' && !enAgua}
+                        activo={activas[accion]}
+                    />
+                ))
             )}
         </div>
     );

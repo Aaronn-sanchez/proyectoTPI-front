@@ -56,7 +56,7 @@
 }
 
 .boton-tactil:disabled {
-    opacity: 0.3;
+    filter: brightness(0.5) grayscale(1);
     cursor: not-allowed;
 }
 
@@ -92,6 +92,55 @@
 
 .cruceta__abajo {
     grid-area: abajo;
+}
+
+.editor-tactil {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: linear-gradient(#AFDEEB 78%, #8ccc55 78%);
+    touch-action: none;
+}
+
+.editor-tactil__barra {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 8px calc(10px + env(safe-area-inset-right, 0px)) 8px calc(10px + env(safe-area-inset-left, 0px));
+    background: #79A1CF;
+    color: white;
+    font: 700 12px 'Plus Jakarta Sans', sans-serif;
+}
+
+.editor-tactil__barra button {
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: #b3b9ea;
+    color: #22245c;
+    font: inherit;
+    cursor: pointer;
+}
+
+.editor-tactil__barra .editor-tactil__guardar {
+    background: #3c3489;
+    color: white;
+}
+
+.editor-tactil__barra label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.editor-tactil__barra input {
+    width: 90px;
+}
+
+.editor-tactil .boton-tactil--elegido {
+    outline: 3px dashed #3c3489;
+    outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
