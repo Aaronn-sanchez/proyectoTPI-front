@@ -1,53 +1,117 @@
 @import url('https://fonts.googleapis.com/css2?family=Radio+Canada:wght@300;400;500;600;700&display=swap');
 
-/* ---------- Contenedor general ---------- */
+/* ---------- Panel y barra superior ---------- */
 
-.contenedor-ajustes {
+.caja-menu-base.ajustes-panel {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    width: 100%;
-    max-width: 340px;
-    margin: 0 auto;
-    font-family: 'Radio Canada', sans-serif;
+    width: min(860px, calc(100vw - 30px));
+    height: auto;
+    max-height: calc(100dvh - 30px);
+    padding: 30px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.ajustes-panel button,
+.ajustes-panel input {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.ajustes-barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
     color: white;
-    box-sizing: border-box;
 }
 
-.contenedor-ajustes h1 {
+.ajustes-barra .btn-volver {
     margin: 0;
-    text-align: center;
-    font-size: 28px;
-    font-weight: 700;
 }
 
-.seccion-ajuste {
+.ajustes-pestanas {
+    display: flex;
+    gap: 8px;
+}
+
+.ajustes-pestana {
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 8px;
+    background: #b3b9ea;
+    color: #22245c;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.ajustes-pestana[aria-current="page"] {
+    background: #3c3489;
+    color: white;
+}
+
+.ajustes-perfil {
+    min-width: 0;
+    margin-left: auto;
+    font-size: 13px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+/* Solo el contenido hace scroll */
+.ajustes-contenido {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 4px;
+    scrollbar-width: thin;
+}
+
+/* ---------- Tarjetas ---------- */
+
+.ajustes-grilla {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.tarjeta {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
     min-width: 0;
+    padding: 12px;
+    border-radius: 10px;
+    background: white;
+    color: #22245c;
 }
 
-.seccion-ajuste h2 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 700;
+.tarjeta--ancha {
+    grid-column: 1 / -1;
 }
 
-/* ---------- Control de volumen ---------- */
+.tarjeta h2 {
+    font-family: 'Potta One', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+}
+
+.subtitulo-perfiles {
+    font-family: 'Radio Canada', sans-serif;
+    font-size: 12px;
+}
+
+/* ---------- Volumen ---------- */
 
 .slider-musica {
     --oscuro: #6c6bc2;
     --claro: #b8bde8;
-
     -webkit-appearance: none;
     appearance: none;
     width: 100%;
-    height: 18px;
+    height: 14px;
     border-radius: 10px;
-    outline: none;
     cursor: pointer;
-
     background: linear-gradient(to right,
             var(--oscuro) calc(12px + (100% - 24px) * var(--valor, 75) / 100),
             var(--claro) calc(12px + (100% - 24px) * var(--valor, 75) / 100));
@@ -60,7 +124,6 @@
     border-radius: 50%;
     background-color: #8584d0;
     border: 2px solid #3a3fb0;
-    cursor: pointer;
 }
 
 .slider-musica::-moz-range-thumb {
@@ -69,50 +132,53 @@
     border-radius: 50%;
     background-color: #8584d0;
     border: 2px solid #3a3fb0;
-    cursor: pointer;
 }
 
-/* ---------- Idiomas ---------- */
+/* ---------- Opciones (idioma, personaje, modos) ---------- */
 
 .contenedor-idiomas {
     display: flex;
-    justify-content: center;
-    gap: 20px;
     flex-wrap: wrap;
+    gap: 8px;
+}
+
+.contenedor-modos {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
 }
 
 .btn-idioma {
     flex: 1;
     min-width: 0;
-    padding: 10px 14px;
+    min-height: 36px;
+    padding: 6px 10px;
     border: 0;
     border-radius: 8px;
-    background-color: #b3b9ea;
-    color: white;
-    font-family: inherit;
+    background: #b3b9ea;
+    color: #22245c;
+    font-size: 13px;
     font-weight: 700;
-    font-size: 15px;
     cursor: pointer;
 }
 
 .btn-idioma--activo {
-    background-color: #8584d0;
-    box-shadow: 0 0 0 2px white;
+    background: #3c3489;
+    color: white;
 }
 
 /* ---------- Perfiles ---------- */
 
-.subtitulo-perfiles {
-    margin: -5px 0 0;
-    font-size: 13px;
-    font-weight: 400;
+.lista-perfiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 8px;
 }
 
 .fila-perfil {
     display: flex;
     align-items: center;
-    gap: 10px;
-    width: 100%;
+    gap: 6px;
     min-width: 0;
 }
 
@@ -120,14 +186,13 @@
 .input-perfil {
     flex: 1;
     min-width: 0;
-    box-sizing: border-box;
-    padding: 12px 14px;
+    min-height: 38px;
+    padding: 8px 10px;
     border: 2px solid #3a3fb0;
     border-radius: 8px;
-    background-color: #8584d0;
+    background: #8584d0;
     color: white;
-    font-family: inherit;
-    font-size: 17px;
+    font-size: 14px;
     text-align: left;
 }
 
@@ -137,93 +202,77 @@
 }
 
 .perfil-seleccionado {
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.35);
+    background: #3c3489;
 }
 
 .input-perfil::placeholder {
-    color: #c9c9ee;
+    color: #ededff;
+}
+
+.btn-cerrar-perfil,
+.btn-guardar-perfil {
+    flex-shrink: 0;
+    min-width: 36px;
+    min-height: 38px;
+    border: 0;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
 }
 
 .btn-cerrar-perfil {
-    flex-shrink: 0;
-    width: 40px;
-    height: 40px;
-    border: 0;
-    border-radius: 8px;
-    background-color: #e02424;
+    background: #e02424;
     color: white;
-    font-size: 18px;
-    font-weight: 700;
-    cursor: pointer;
 }
 
 .btn-guardar-perfil {
-    flex-shrink: 0;
-    padding: 10px 14px;
+    padding: 0 12px;
+    background: #e0cf3f;
+    color: #22245c;
+}
+
+/* ---------- Botones táctiles (vista previa) ---------- */
+
+.vista-tactil {
+    display: flex;
+    flex: 1;
+    align-items: flex-end;
+    justify-content: space-between;
+    min-height: 90px;
+    padding: 8px;
+    border-radius: 8px;
+    background: #AFDEEB;
+}
+
+.vista-tactil__grupo {
+    display: flex;
+    gap: 6px;
+}
+
+.vista-tactil__grupo span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 2px solid white;
+    border-radius: 50%;
+    background: #464646;
+    color: white;
+    font-size: 11px;
+}
+
+.btn-personalizar {
+    min-height: 38px;
     border: 0;
     border-radius: 8px;
-    background-color: #e0cf3f;
-    color: #f4efb8;
-    font-family: inherit;
+    background: #b3b9ea;
+    color: #22245c;
     font-weight: 700;
-    font-size: 15px;
-    cursor: pointer;
 }
 
-/* ---------- Mensajes de error ---------- */
+/* ---------- Estado y errores ---------- */
 
-.ajustes-error {
-    margin: 0;
-    padding: 8px 12px;
-    border-radius: 6px;
-    background-color: #e02424;
-    color: white;
-    font-size: 14px;
-    font-weight: 600;
-    text-align: center;
-    overflow-wrap: anywhere;
-}
-
-/* Cuatro modos en 2 x 2 */
-.contenedor-modos {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-}
-
-.contenedor-modos .btn-idioma:focus-visible {
-    outline: 3px solid rgba(255, 255, 255, 0.85);
-    outline-offset: 2px;
-}
-
-/* ---------- Tipografía ---------- */
-
-.contenedor-ajustes {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-}
-
-.contenedor-ajustes h1 {
-    font-family: 'Poetsen One', sans-serif;
-    font-weight: 400;
-}
-
-.contenedor-ajustes h2 {
-    font-family: 'Potta One', sans-serif;
-    font-weight: 400;
-}
-
-.contenedor-ajustes button,
-.contenedor-ajustes input {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-}
-
-.subtitulo-perfiles,
-.ajustes-error,
-.contenedor-ajustes p {
-    font-family: 'Radio Canada', sans-serif;
-}
-
-/* Estado de la detección: verde pastel = sí, naranja claro = no */
 .estado-entrada {
     display: flex;
     flex-wrap: wrap;
@@ -231,111 +280,55 @@
 }
 
 .estado-etiqueta {
-    padding: 4px 10px;
+    padding: 3px 10px;
     border-radius: 999px;
-    font-family: 'Radio Canada', sans-serif;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
-    color: #2a2f4a;
 }
 
 .estado-si {
-    background-color: #b8e6c1;
-    /* verde pastel */
+    background: #b8e6c1;
 }
 
 .estado-no {
-    background-color: #ffd3a8;
-    /* naranja claro */
+    background: #ffd3a8;
 }
 
-@media screen and (max-width: 600px) {
-    .estado-etiqueta {
-        padding: 3px 8px;
-        font-size: 10px;
-    }
+.ajustes-error {
+    margin-bottom: 8px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: #e02424;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    overflow-wrap: anywhere;
 }
 
-
-@media screen and (max-width: 1024px) {
-    .contenedor-ajustes {
-        gap: 10px;
-    }
-
-    .contenedor-ajustes h1 {
-        font-size: 25px;
-    }
-
-    .seccion-ajuste h2 {
-        font-size: 17px;
-    }
-
-    .btn-perfil,
-    .input-perfil {
-        padding: 10px 12px;
-        font-size: 15px;
-    }
+.ajustes-panel button:focus-visible,
+.ajustes-panel input:focus-visible {
+    outline: 3px solid #F89E38;
+    outline-offset: 1px;
 }
 
-/* ---------- Celulares ---------- */
+/* ---------- Pantallas chicas ---------- */
 
-@media screen and (max-width: 600px) {
-    .contenedor-ajustes {
-        gap: 9px;
+/* Celular en horizontal. El padding no baja de 26px por el borde del QA */
+@media (max-height: 450px) {
+    .caja-menu-base.ajustes-panel {
+        gap: 8px;
+        padding: 26px;
     }
 
-    .contenedor-ajustes h1 {
-        font-size: 21px;
-    }
-
-    .seccion-ajuste {
-        gap: 7px;
-    }
-
-    .seccion-ajuste h2 {
-        font-size: 15px;
-    }
-
-    .slider-musica {
-        height: 14px;
-    }
-
-    .slider-musica::-webkit-slider-thumb {
-        width: 20px;
-        height: 20px;
-    }
-
-    .slider-musica::-moz-range-thumb {
-        width: 20px;
-        height: 20px;
-    }
-
-    .contenedor-idiomas {
-        gap: 10px;
-    }
-
-    .btn-idioma {
-        padding: 8px 10px;
+    .ajustes-barra .btn-volver,
+    .ajustes-pestana {
+        padding: 6px 12px;
         font-size: 13px;
     }
 
-    .subtitulo-perfiles {
-        font-size: 11px;
-    }
-
-    .btn-perfil,
-    .input-perfil {
-        padding: 8px 10px;
-        font-size: 13px;
-    }
-
-    .btn-cerrar-perfil {
-        width: 34px;
-        height: 34px;
-        font-size: 15px;
-    }
-
-    .btn-guardar-perfil {
+    .tarjeta {
+        gap: 6px;
         padding: 8px 10px;
         font-size: 12px;
     }
@@ -417,8 +410,7 @@
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: 20 px;
-    margin: 5px 5px 20px 5px;
+    gap: 8px;
 }
 
 .ajustes-menu__item {
@@ -451,7 +443,7 @@
 
 .ajustes-grilla {
     display: grid;
-    /* grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); */
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
     align-items: start;
     gap: 24px;
 }
@@ -475,10 +467,5 @@
     .ajustes-menu__item {
         padding: 6px 10px;
         font-size: 13px;
-    }
-
-    .ajustes-menu nav {
-        gap: 10px;
-        margin: 5px;
     }
 }
